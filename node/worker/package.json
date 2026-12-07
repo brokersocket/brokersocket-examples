@@ -1,0 +1,19 @@
+{
+  "name": "brokersocket-worker",
+  "private": true,
+  "description": "A Cloudflare Worker that reads a Brokersocket account on a schedule and logs a report.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "brokersocket": "0.1.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261203.1",
+    "typescript": "5.9.3",
+    "wrangler": "4.171.0"
+  }
+}
