@@ -2,7 +2,7 @@
 
 Message templates for a Brokersocket hook, and a script that posts one to your own hook as a **dry run**.
 
-A hook is a webhook URL that trades: you create it in the dashboard, point it at your accounts, and paste its URL and a message into a TradingView alert. See [TradingView alerts](https://docs.brokersocket.com/tradingview), [alert messages](https://docs.brokersocket.com/tradingview-messages) and [alert outcomes](https://docs.brokersocket.com/tradingview-outcomes).
+A hook is a webhook URL that trades: you create it in the dashboard, point it at your accounts, and paste its URL and a message into a TradingView alert. Hooks trade MT5 accounts only for now: MT4 accounts are not supported by hooks yet. See [TradingView alerts](https://docs.brokersocket.com/tradingview), [alert messages](https://docs.brokersocket.com/tradingview-messages) and [alert outcomes](https://docs.brokersocket.com/tradingview-outcomes).
 
 ## The templates
 

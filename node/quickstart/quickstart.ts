@@ -28,7 +28,7 @@ import {
 
 const ACCOUNT = required("BROKERSOCKET_ACCOUNT");
 const SYMBOL = process.env.BROKERSOCKET_SYMBOL ?? "EURUSD"; // exactly as your broker names it
-const MAGIC = 4021; // this script's own number: MT5 keeps it on the order, its deals and its position
+const MAGIC = 4021; // this script's own number: MetaTrader keeps it on the order, its deals and its position
 const DEVIATION = 20; // points, for symbols with instant or request execution
 const JOURNAL = "quickstart-journal.jsonl";
 const LOCK = "quickstart-journal.lock";
@@ -205,7 +205,11 @@ if (leftovers.length > 0) {
 // A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A market
 // order can use fok or ioc.
 const symbol = await acct.symbols.get(SYMBOL);
-const filling = (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode));
+const mt4 = "platform" in account && account.platform === "mt4"; // "mt5" or "mt4"
+const filling =
+  mt4 && symbol.filling_modes.length === 0
+    ? "fok" // MT4 symbols list no filling modes and MT4 ignores it; SDK 0.1.x needs one
+    : (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode));
 if (!filling) stop(`${SYMBOL} allows neither fok nor ioc (${symbol.filling_modes.join(", ")}): no market order.`);
 if (symbol.trading !== "full") stop(`${SYMBOL} can't be bought and sold now (trading: ${symbol.trading}).`);
 const volume = symbol.volume_min;
@@ -224,7 +228,7 @@ switch (order.kind) {
   case "completed":
   case "placed":
   case "partial": {
-    // MT5 took it. A fill has a deal; completed alone isn't one (a pending order placed is too).
+    // The broker took it. A fill has a deal; completed alone isn't one (a pending order placed is too).
     if (order.result.deal === 0) {
       console.log(`${order.state}, but not filled: order ${order.result.order}, no deal`);
       break;
@@ -248,8 +252,9 @@ switch (order.kind) {
       );
       const deal = closed.kind === "completed" || closed.kind === "partial" ? closed.result.deal : 0;
       if (deal === 0) stop(`Position ${position.ticket} not closed: ${closed.state} ${closed.message}`);
-      // A deal can close part of it: read the account again rather than assume.
-      const left = (await acct.positions.list()).find((p) => p.ticket === position.ticket);
+      // A deal can close part of it: read the account again rather than assume. Match on the
+      // identifier, as MT4 gives what is left a new ticket.
+      const left = (await acct.positions.list()).find((p) => p.identifier === position.identifier);
       if (left) stop(`Position ${position.ticket} is only partly closed: ${left.volume} left.`);
       console.log(`Closed position ${position.ticket}: deal ${deal}`);
     }

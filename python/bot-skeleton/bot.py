@@ -43,7 +43,7 @@ from brokersocket.types import AccountView, PositionView
 
 ACCOUNT = os.environ["BROKERSOCKET_ACCOUNT"]
 SYMBOL = os.environ.get("BROKERSOCKET_SYMBOL", "EURUSD")  # exactly as your broker names it
-MAGIC = 7310  # the bot's own number: MT5 keeps it on its orders, deals and positions
+MAGIC = 7310  # the bot's own number: MetaTrader keeps it on its orders, deals and positions
 DEVIATION = 20  # points, for symbols with instant or request execution
 LOOKBACK = 5  # prices the signal looks at
 JOURNAL = pathlib.Path("bot-journal.jsonl")
@@ -54,8 +54,10 @@ Want = Literal["long", "flat"]
 MARKET_FILLINGS: tuple[Literal["fok", "ioc"], ...] = ("fok", "ioc")
 
 
-def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
+def market_filling(allowed: list[str], mt4: bool) -> Literal["fok", "ioc"] | None:
     """A filling mode the symbol allows that a market order can use, if there is one."""
+    if mt4 and not allowed:
+        return "fok"  # MT4 symbols list no filling modes and MT4 ignores it; SDK 0.1.x needs one
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
 
 
@@ -161,7 +163,7 @@ def send(acct: Account, intent: str, call: Callable[[str], TradeRequest]) -> Tra
 
 
 def filled(request: TradeRequest) -> bool:
-    """MT5 took it and made a deal. `completed` alone isn't a fill."""
+    """The broker took it and made a deal. `completed` alone isn't a fill."""
     return request.accepted and bool(request.result["deal"])
 
 
@@ -172,7 +174,7 @@ class Bot:
         account = self.check_account()
         self.identity = (account["login"], account["server"])
         symbol = acct.symbols.get(SYMBOL)
-        filling = market_filling(symbol["filling_modes"])
+        filling = market_filling(symbol["filling_modes"], account.get("platform") == "mt4")
         if filling is None:
             raise Stop(f"{SYMBOL} allows neither fok nor ioc: no market orders.")
         if symbol.get("trading") != "full":

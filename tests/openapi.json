@@ -2017,6 +2017,7 @@
           "id",
           "login",
           "server",
+          "platform",
           "status",
           "connected",
           "kill_switch"
@@ -2032,6 +2033,9 @@
           },
           "server": {
             "type": "string"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
           },
           "status": {
             "type": "string"
@@ -2423,8 +2427,7 @@
       "ClosePosition": {
         "type": "object",
         "required": [
-          "volume",
-          "type_filling"
+          "volume"
         ],
         "properties": {
           "volume": {
@@ -2432,9 +2435,12 @@
             "format": "double"
           },
           "type_filling": {
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/Filling"
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -3023,8 +3029,7 @@
         "required": [
           "symbol",
           "type",
-          "volume",
-          "type_filling"
+          "volume"
         ],
         "properties": {
           "symbol": {
@@ -3042,9 +3047,12 @@
             "format": "double"
           },
           "type_filling": {
-            "allOf": [
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/Filling"
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -3118,6 +3126,13 @@
           }
         },
         "additionalProperties": false
+      },
+      "Platform": {
+        "type": "string",
+        "enum": [
+          "mt5",
+          "mt4"
+        ]
       },
       "PositionLevels": {
         "type": "object",
@@ -3569,6 +3584,26 @@
             "type": "integer",
             "format": "int64"
           },
+          "trade_allowed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "swap_long": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "swap_short": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
           "currency_base": {
             "type": "string"
           },
@@ -3940,6 +3975,27 @@
           "retcode_external": {
             "type": "integer",
             "format": "int64"
+          },
+          "mt4_error": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "mt4_error_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remainder_ticket": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
           }
         }
       },

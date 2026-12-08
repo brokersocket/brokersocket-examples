@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import Run, Running
-from mock_brokersocket import ACCOUNT, KEY, MockBrokersocket
+from mock_brokersocket import ACCOUNT, KEY, MockBrokersocket, symbol_spec
 from safety import check_trades
 
 EXAMPLE = "python/bot-skeleton/bot.py"
@@ -53,6 +53,22 @@ def test_buys_on_the_signal_and_closes_only_its_own_position(
     assert mock.broker.positions == [someone_elses]
     assert mock.calls_to("POST", "/kill-switch") == []
     assert "Left as they are: 0 of the bot's positions" in result.stdout
+
+
+def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
+    mock: MockBrokersocket, run: Callable[..., Run]
+) -> None:
+    mock.broker.account["platform"] = "mt4"
+    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[])
+    mock.broker.prices["EURUSD"] = UP_THEN_DOWN
+
+    result = run(EXAMPLE, *FAST, "--steps", str(len(UP_THEN_DOWN)))
+
+    assert result.code == 0, result.output
+    check_trades(mock, MAGIC)
+    place, close = mock.trades()
+    assert place.body["type_filling"] == close.body["type_filling"] == "fok"
+    assert mock.broker.positions == []
 
 
 def test_takes_up_its_own_position_from_an_earlier_run(

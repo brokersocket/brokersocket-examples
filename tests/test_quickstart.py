@@ -81,6 +81,36 @@ def test_stops_when_the_symbol_allows_no_market_filling(
     assert mock.trades() == []
 
 
+def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
+    mock: MockBrokersocket, quickstart: Callable[..., Run]
+) -> None:
+    mock.broker.account["platform"] = "mt4"
+    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[])
+
+    result = quickstart()
+
+    assert result.code == 0, result.output
+    assert "Filled: deal" in result.stdout
+    assert "Closed position" in result.stdout
+    check_trades(mock, MAGIC)
+    place, close = mock.trades()
+    assert place.body["type_filling"] == close.body["type_filling"] == "fok"
+    assert place.answer["result"]["mt4_error"] == 0
+    assert mock.broker.positions == []
+
+
+def test_on_mt5_a_symbol_with_no_filling_modes_still_stops_it(
+    mock: MockBrokersocket, quickstart: Callable[..., Run]
+) -> None:
+    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[])
+
+    result = quickstart()
+
+    assert result.code != 0
+    assert "neither fok nor ioc" in result.stderr
+    assert mock.trades() == []
+
+
 def test_waits_for_a_pending_order_then_closes_it(
     mock: MockBrokersocket, quickstart: Callable[..., Run]
 ) -> None:
@@ -200,6 +230,25 @@ def test_says_so_when_a_close_only_partly_fills(
     assert result.code != 0
     assert "only partly closed: 0.01 left" in result.stderr
     check_trades(mock, MAGIC)
+
+
+def test_says_so_when_a_close_only_partly_fills_on_mt4(
+    mock: MockBrokersocket, quickstart: Callable[..., Run]
+) -> None:
+    # MT4 gives what is left of a partly closed position a new ticket.
+    mock.broker.account["platform"] = "mt4"
+    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[], volume_min=0.02)
+    mock.broker.plan = ["fill", "partial"]
+
+    result = quickstart()
+
+    assert result.code != 0
+    assert "only partly closed: 0.01 left" in result.stderr
+    check_trades(mock, MAGIC)
+    place, close = mock.trades()
+    [left] = mock.broker.positions
+    assert close.answer["result"]["remainder_ticket"] == left["ticket"]
+    assert left["ticket"] != left["identifier"] == place.answer["result"]["order"]
 
 
 def test_an_earlier_runs_position_blocks_a_new_buy(
