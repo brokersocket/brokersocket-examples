@@ -19,7 +19,8 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
     - Its idempotency key was in the journal before the call arrived, and a key is only ever
       sent again with exactly the same call (a retry), never for a different trade.
     - An order is the symbol's smallest volume, with a filling mode the symbol lists that a
-      market order can use, and carries the example's magic number.
+      market order can use (on MT4, which ignores it, any market filling), and carries the
+      example's magic number.
     - A close is for a position the example opened (or that carried its magic number before it
       started), for no more volume than that position had, with a filling mode the symbol lists
       that a market order can use, and carries the example's magic number.
@@ -49,20 +50,27 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
         if call.method == "POST" and call.path == prefix + "/orders":
             symbol = mock.broker.symbols[call.body["symbol"]]
             assert call.body["volume"] == symbol["volume_min"], "not the symbol's smallest volume"
-            filling = call.body["type_filling"]
-            assert filling in MARKET_FILLINGS and filling in symbol["filling_modes"], filling
+            assert filling_ok(call.body, symbol, account), call.body.get("type_filling")
             assert call.body.get("magic") == magic, "an order without the example's magic number"
         elif "/positions/" in call.path:
             ticket = int(call.path.split("/positions/")[1].split("/")[0])
             assert ticket in ours, f"touched position {ticket}, which the example didn't open"
             symbol_name, volume = ours[ticket]
             assert call.body["volume"] <= volume + 1e-9, f"closed more of {ticket} than it opened"
-            filling = call.body["type_filling"]
             symbol = mock.broker.symbols[symbol_name]
-            assert filling in MARKET_FILLINGS and filling in symbol["filling_modes"], filling
+            assert filling_ok(call.body, symbol, account), call.body.get("type_filling")
             assert call.body.get("magic") == magic, "a close without the example's magic number"
         else:
             raise AssertionError(f"an unexpected trade call: {call.method} {call.path}")
+
+
+def filling_ok(body: dict[str, Any], symbol: dict[str, Any], account: dict[str, Any]) -> bool:
+    """A filling mode the symbol lists that a market order can use. MT4 ignores the field (its
+    symbols list none), so there any market filling, or none, is fine."""
+    filling = body.get("type_filling")
+    if account["platform"] == "mt4":
+        return filling is None or filling in MARKET_FILLINGS
+    return filling in MARKET_FILLINGS and filling in symbol["filling_modes"]
 
 
 def owned_at_start(mock: MockBrokersocket, magic: int) -> list[dict[str, Any]]:

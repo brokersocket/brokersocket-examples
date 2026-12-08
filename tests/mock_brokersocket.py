@@ -1,9 +1,10 @@
 """A local mock of the Brokersocket API and a TradingView hook.
 
 The examples run against it as they are, with BROKERSOCKET_BASE_URL pointing here and a made-up key.
-It keeps one demo account's positions, pending orders, deals and trade requests, answers the calls
-the examples make the way the docs at docs.brokersocket.com describe, and checks the shape of every
-request body and every answer against the API's OpenAPI document (tests/openapi.json, written by
+It keeps one demo account's positions, pending orders, deals and trade requests (an MT5 account, or
+an MT4 one with `broker.account["platform"] = "mt4"`), answers the calls the examples make the way
+the docs at docs.brokersocket.com describe, and checks the shape of every request body and every
+answer against the API's OpenAPI document (tests/openapi.json, written by
 tests/snapshot_openapi.py), so its fields and states can't drift from the API's without a test
 failing. That checks shapes, not behaviour: what the mock does with a call is modelled on the docs.
 
@@ -49,6 +50,17 @@ RETCODES = {
     10015: "TRADE_RETCODE_INVALID_PRICE",
     10018: "TRADE_RETCODE_MARKET_CLOSED",
     10030: "TRADE_RETCODE_INVALID_FILL",
+}
+
+# On MT4 accounts a result also carries MT4's own error for its retcode: (code, text).
+MT4_ERRORS = {
+    10008: (0, "no error"),
+    10009: (0, "no error"),
+    10010: (0, "no error"),
+    10013: (3, "invalid trade parameters"),
+    10014: (131, "invalid trade volume"),
+    10015: (129, "invalid price"),
+    10018: (132, "market is closed"),
 }
 
 STATUS_FOR_STATE = {
@@ -205,6 +217,7 @@ class Broker:
             "margin": 0,
             "margin_free": 10000,
             "margin_mode": "hedging",
+            "platform": "mt5",
             "server": "ExampleBroker-Demo",
             # Broker server time, which is neither UTC nor this machine's clock: an example that
             # used either would ask for the wrong history range.
@@ -597,7 +610,10 @@ class MockBrokersocket:
             deal["volume"] = done
         if request["sent"]["position"]:  # a close: part of the position stays open
             position = effects["remove_positions"][0]
-            effects["add_positions"] = [dict(position, volume=round(position["volume"] - done, 8))]
+            rest = self._remainder(position, round(position["volume"] - done, 8))
+            effects["add_positions"] = [rest]
+            if self._mt4:
+                request["result"]["remainder_ticket"] = rest["ticket"]
         else:
             effects["add_positions"][0]["volume"] = done
 
@@ -616,6 +632,15 @@ class MockBrokersocket:
         self.broker.next_ticket += 1
         return self.broker.next_ticket
 
+    @property
+    def _mt4(self) -> bool:
+        return self.broker.account["platform"] == "mt4"
+
+    def _remainder(self, position: Json, volume: float) -> Json:
+        """What a partial close leaves open. MT4 gives it a new ticket; its identifier stays."""
+        ticket = self._ticket() if self._mt4 else position["ticket"]
+        return dict(position, ticket=ticket, volume=volume)
+
     def _result(
         self,
         retcode: int,
@@ -627,7 +652,11 @@ class MockBrokersocket:
         symbol: str = "",
     ) -> Json:
         bid, ask = self._price(symbol) if symbol in self.broker.prices else (0, 0)
-        return {
+        mt4: Json = {}
+        if self._mt4:
+            error, text = MT4_ERRORS[retcode]
+            mt4 = {"mt4_error": error, "mt4_error_text": text, "remainder_ticket": 0}
+        return mt4 | {
             "ask": ask,
             "bid": bid,
             "comment": "Request executed" if retcode in (10008, 10009) else "Rejected",
@@ -644,7 +673,7 @@ class MockBrokersocket:
     def _reject(self, request: Json, retcode: int) -> None:
         request["state"] = "rejected"
         request["error"] = "trade_rejected"
-        request["message"] = "MT5 rejected the request."
+        request["message"] = "The trade server rejected the request."
         request["result"] = self._result(retcode, symbol=request["sent"]["symbol"])
 
     def _hold(self, request: Json, effects: Json | None) -> None:
@@ -685,7 +714,8 @@ class MockBrokersocket:
     def _check_order(self, body: Json, symbol: Json, whole: float | None = None) -> int | None:
         """The retcode MT5 would reject a market order with, or None. `whole` is the volume of
         the position a close is for: closing all of it is allowed whatever the symbol's minimum."""
-        if body.get("type_filling") not in symbol["filling_modes"]:
+        # MT4 has no filling modes (a symbol lists none) and ignores type_filling.
+        if not self._mt4 and body.get("type_filling") not in symbol["filling_modes"]:
             return 10030
         closes_all = whole is not None and math.isclose(body["volume"], whole)
         if not closes_all and not _volume_ok(body["volume"], symbol):
@@ -762,9 +792,6 @@ class MockBrokersocket:
         fields = body | {"symbol": position["symbol"], "type": side}
         out = _deal(deal, order, position["identifier"], fields, "out", price, time_msc)
         effects: Json = {"add_positions": [], "add_deals": [out], "remove_positions": [position]}
-        if body["volume"] < position["volume"] - 1e-9:
-            rest = dict(position, volume=round(position["volume"] - body["volume"], 8))
-            effects["add_positions"].append(rest)
         request["result"] = self._result(
             10009,
             order=order,
@@ -773,6 +800,11 @@ class MockBrokersocket:
             price=price,
             symbol=position["symbol"],
         )
+        if body["volume"] < position["volume"] - 1e-9:
+            rest = self._remainder(position, round(position["volume"] - body["volume"], 8))
+            effects["add_positions"].append(rest)
+            if self._mt4:
+                request["result"]["remainder_ticket"] = rest["ticket"]
         return request, effects
 
     def _cancel(self, ticket: int) -> tuple[Json, Json | None] | tuple[int, Json]:
@@ -801,7 +833,7 @@ class MockBrokersocket:
         for position in list(self.broker.positions):
             symbol = self.broker.symbols[position["symbol"]]
             modes = symbol["filling_modes"]
-            filling = next((m for m in ("fok", "ioc") if m in modes), modes[0])
+            filling = next((m for m in ("fok", "ioc") if m in modes), modes[0] if modes else None)
             body = {"volume": position["volume"], "type_filling": filling, "deviation": deviation}
             request, effects = self._close(position["ticket"], Call("POST", "", {}, {}, body))
             assert isinstance(request, dict) and isinstance(effects, dict)

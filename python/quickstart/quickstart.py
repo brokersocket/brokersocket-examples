@@ -23,7 +23,7 @@ from brokersocket.types import AccountView
 
 ACCOUNT = os.environ["BROKERSOCKET_ACCOUNT"]
 SYMBOL = os.environ.get("BROKERSOCKET_SYMBOL", "EURUSD")  # exactly as your broker names it
-MAGIC = 4021  # this script's own number: MT5 keeps it on the order, its deals and its position
+MAGIC = 4021  # this script's own number: MetaTrader keeps it on the order, its deals and position
 DEVIATION = 20  # points, for symbols with instant or request execution
 JOURNAL = pathlib.Path("quickstart-journal.jsonl")
 LOCK = pathlib.Path("quickstart-journal.lock")
@@ -31,8 +31,10 @@ LOCK = pathlib.Path("quickstart-journal.lock")
 MARKET_FILLINGS: tuple[Literal["fok", "ioc"], ...] = ("fok", "ioc")
 
 
-def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
+def market_filling(allowed: list[str], mt4: bool) -> Literal["fok", "ioc"] | None:
     """A filling mode the symbol allows that a market order can use, if there is one."""
+    if mt4 and not allowed:
+        return "fok"  # MT4 symbols list no filling modes and MT4 ignores it; SDK 0.1.x needs one
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
 
 
@@ -159,12 +161,13 @@ def main() -> None:
     )
     started_on = (account["login"], account["server"])
     check_account(account, started_on)
+    mt4 = account.get("platform") == "mt4"  # "mt5" or "mt4"
 
     lock_journal()
-    round_trip(acct, started_on)
+    round_trip(acct, started_on, mt4)
 
 
-def round_trip(acct: Account, started_on: tuple[int, str]) -> None:
+def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
     """Buy the smallest volume, follow it to an outcome, and close what it opened."""
     settle_journal(acct)
     # A position or order from an earlier run (one that crashed, or settled late) comes first.
@@ -179,7 +182,7 @@ def round_trip(acct: Account, started_on: tuple[int, str]) -> None:
     # A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A
     # market order can use fok or ioc.
     symbol = acct.symbols.get(SYMBOL)
-    filling = market_filling(symbol["filling_modes"])
+    filling = market_filling(symbol["filling_modes"], mt4)
     if filling is None:
         stop(f"{SYMBOL} allows neither fok nor ioc ({symbol['filling_modes']}): no market order.")
     if symbol.get("trading") != "full":
@@ -210,7 +213,7 @@ def round_trip(acct: Account, started_on: tuple[int, str]) -> None:
     if order.state == "executed":
         print(f"Settled as executed by the account's owner: look for magic {MAGIC} in positions.")
         return
-    # completed, placed or partial: MT5 took it. A fill has a deal; completed alone isn't one.
+    # completed, placed or partial: the broker took it. A fill has a deal; completed alone isn't.
     if not order.result["deal"]:
         print(f"{order.state}, but not filled: order {order.result['order']}, no deal")
         return
@@ -245,8 +248,9 @@ def round_trip(acct: Account, started_on: tuple[int, str]) -> None:
         )
         if not (closed.accepted and closed.result["deal"]):
             stop(f"Position {position['ticket']} not closed: {closed.state} {closed.message}")
-        # A deal can close part of it: read the account again rather than assume.
-        left = [p for p in acct.positions.list() if p["ticket"] == position["ticket"]]
+        # A deal can close part of it: read the account again rather than assume. Match on the
+        # identifier, as MT4 gives what is left a new ticket.
+        left = [p for p in acct.positions.list() if p["identifier"] == position["identifier"]]
         if left:
             stop(f"Position {position['ticket']} is only partly closed: {left[0]['volume']} left.")
         print(f"Closed position {position['ticket']}: deal {closed.result['deal']}")
