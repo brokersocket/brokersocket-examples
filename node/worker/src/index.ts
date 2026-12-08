@@ -2,7 +2,7 @@
 // report: its status, equity and margin, its open positions, and the last day's deals. It only
 // reads, so it is safe on any account.
 
-import { AccountUnavailable, Brokersocket, type PositionView } from "brokersocket";
+import { AccountUnavailable, Brokersocket, type DealView, type PositionView } from "brokersocket";
 
 interface Env {
   /** A secret: `npx wrangler secret put BROKERSOCKET_API_KEY`. */
@@ -14,6 +14,8 @@ interface Env {
 }
 
 const DAY = 86_400;
+// server_time can trail the broker's clock by several seconds, so a range ending at it can miss the newest deals.
+const NEWEST_DEALS_MARGIN = 60;
 
 export default {
   async scheduled(_controller, env): Promise<void> {
@@ -35,7 +37,9 @@ export default {
     // History ranges are the broker's server time, not UTC and not the Worker's clock.
     const now = account.server_time;
     const deals =
-      typeof now === "number" && positions !== null ? await acct.history.deals({ from: now - DAY, to: now }) : null;
+      typeof now === "number" && positions !== null
+        ? await acct.history.deals({ from: now - DAY, to: now + NEWEST_DEALS_MARGIN })
+        : null;
 
     const report = {
       account: account.id,
@@ -49,13 +53,21 @@ export default {
       // null: unknown, as the terminal isn't running (which is not the same as none).
       positions: positions?.map((p) => `${p.type} ${p.volume} ${p.symbol}`) ?? null,
       deals_last_day: deals?.length ?? null,
+      // Net from trades only: deposits, credit, charges and other balance operations are left out.
       net_last_day:
-        deals === null ? null : round(deals.reduce((sum, d) => sum + d.profit + d.commission + d.swap + d.fee, 0)),
+        deals === null
+          ? null
+          : round(deals.filter(isTrade).reduce((sum, d) => sum + d.profit + d.commission + d.swap + d.fee, 0)),
     };
     console.log(JSON.stringify(report));
     if (account.status !== "connected") console.warn(`Account ${account.id} is ${account.status}`);
   },
 } satisfies ExportedHandler<Env>;
+
+// Trades are buy and sell deals; every other type is a balance operation.
+function isTrade(deal: DealView): boolean {
+  return deal.type === "buy" || deal.type === "sell";
+}
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;

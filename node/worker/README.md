@@ -4,7 +4,8 @@ A [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a [cron t
 
 - The SDK's REST client runs on Workers as it is.
 - The key is a Worker secret, never in the code or `wrangler.jsonc`.
-- The last day's deals are read in the broker's server time, from the account's `server_time`, not from the Worker's clock.
+- The last day's deals are read in the broker's server time, from the account's `server_time`, not from the Worker's clock. The range ends a minute past `server_time`, which can trail the broker's clock by several seconds, so the newest deals aren't missed.
+- `net_last_day` is the net of trades (buy and sell deals) only: deposits, credit, charges and other balance operations are left out.
 - While the account's terminal isn't running, positions and history can't be read (`AccountUnavailable`): the report says `null` for them, which means unknown, not none.
 
 ## Run it
@@ -28,7 +29,7 @@ npm run deploy
 In the `wrangler dev` output, or in the Worker's logs once deployed:
 
 ```text
-{"account":"acc_01m6tx3k9f2qw8r7bznd5yvh4c","status":"connected","trade_mode":"demo","balance":10000,"equity":10012.4,"margin_level":46182.66,"kill_switch":false,"positions":["buy 0.1 EURUSD"],"deals_last_day":2,"net_last_day":-51.9}
+{"account":"acc_0195f1e2a3b47c8d9e0f1a2b3c4d5e6f","status":"connected","trade_mode":"demo","balance":10000,"equity":10012.4,"margin_level":46182.66,"kill_switch":false,"positions":["buy 0.1 EURUSD"],"deals_last_day":2,"net_last_day":-51.9}
 ```
 
 MetaTrader is a trademark of MetaQuotes Ltd. Brokersocket is not affiliated with MetaQuotes.

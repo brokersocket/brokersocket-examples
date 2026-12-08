@@ -18,6 +18,9 @@ from brokersocket.types import DealView
 
 ACCOUNT = os.environ["BROKERSOCKET_ACCOUNT"]
 DAY = 86400
+# server_time can trail the broker's clock by several seconds, so a range ending at it
+# can miss the newest deals.
+NEWEST_DEALS_MARGIN = 60
 
 
 def deals_between(acct: Account, start: int, end: int) -> list[DealView]:
@@ -45,10 +48,11 @@ def main() -> None:
     if now is None:
         sys.exit("The account's terminal hasn't reported its server time yet: try again shortly.")
     start = now - options.days * DAY
-    deals = deals_between(acct, start, now)
+    end = now + NEWEST_DEALS_MARGIN
+    deals = deals_between(acct, start, end)
 
     print(
-        f"Deals from {pd.to_datetime(start, unit='s')} to {pd.to_datetime(now, unit='s')} "
+        f"Deals from {pd.to_datetime(start, unit='s')} to {pd.to_datetime(end, unit='s')} "
         f"(broker server time): {len(deals)}"
     )
     if not deals:
