@@ -45,7 +45,8 @@ def test_reads_deals_in_broker_time_splitting_a_range_too_large(
         deal(2, 20 * DAY, "EURUSD", "sell", 10.0),
         deal(3, 3 * DAY, "XAUUSD", "buy", -4.0),
         deal(4, 3 * DAY, "", "balance", 500.0),
-        deal(5, 0, "EURUSD", "sell", 2.5),  # at the range's end, which is included
+        # Stamped after the account's server_time, which lags, at the range's end (included).
+        deal(5, -60, "EURUSD", "sell", 2.5),
     ]
 
     result = run(EXAMPLE)
@@ -57,7 +58,7 @@ def test_reads_deals_in_broker_time_splitting_a_range_too_large(
     reads = mock.calls_to("GET", "/history/deals")
     ranges = sorted((int(c.query["from"]), int(c.query["to"])) for c in reads if c.status == 200)
     assert ranges[0][0] == SERVER_TIME - 30 * DAY
-    assert ranges[-1][1] == SERVER_TIME
+    assert ranges[-1][1] == SERVER_TIME + 60
     for (_, end), (start, _) in itertools.pairwise(ranges):
         assert start == end + 1  # no gaps, no overlaps
     assert mock.trades() == []

@@ -2,7 +2,7 @@
 
 Reads an account's deals into a pandas DataFrame and prints the net result (profit, commission, swap and fees) by symbol and by day. It only reads.
 
-History ranges are the **broker's server time**, in whole seconds, both ends included: not UTC, and not your machine's clock. So the script builds its range from the account's own `server_time`, and the times in the table are the broker's too (kept without a time zone, as they aren't UTC). If the terminal hasn't reported its time yet, it says so and stops.
+History ranges are the **broker's server time**, in whole seconds, both ends included: not UTC, and not your machine's clock. So the script builds its range from the account's own `server_time` (ending a minute past it, as it can trail the broker's clock by several seconds and the newest deals could be missed), and the times in the table are the broker's too (kept without a time zone, as they aren't UTC). If the terminal hasn't reported its time yet, it says so and stops.
 
 A range with more deals than one answer can carry is refused (`RangeTooLarge`); the script then splits it in halves, with no gaps or overlaps, until each part fits.
 

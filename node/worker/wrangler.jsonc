@@ -7,7 +7,7 @@
   "triggers": { "crons": ["*/15 * * * *"] },
   "vars": {
     // Your account's id, from the dashboard's API key page.
-    "BROKERSOCKET_ACCOUNT": "acc_01m6tx3k9f2qw8r7bznd5yvh4c"
+    "BROKERSOCKET_ACCOUNT": "acc_0195f1e2a3b47c8d9e0f1a2b3c4d5e6f"
   },
   // Keeps the Worker's logs, where each report is a line.
   "observability": { "enabled": true }

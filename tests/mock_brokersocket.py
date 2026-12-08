@@ -30,7 +30,7 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
 KEY = "bsk_mock0000000000000000000000000000000000000"
-ACCOUNT = "acc_01m6tx3k9f2qw8r7bznd5yvh4c"
+ACCOUNT = "acc_0195f1e2a3b47c8d9e0f1a2b3c4d5e6f"
 HOOK_PATH = "/t/hk_mock0000000000/whk_mock0000000000000000"
 RESERVED_MAGIC = 2**52
 
