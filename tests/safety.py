@@ -19,11 +19,11 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
     - Its idempotency key was in the journal before the call arrived, and a key is only ever
       sent again with exactly the same call (a retry), never for a different trade.
     - An order is the symbol's smallest volume, with a filling mode the symbol lists that a
-      market order can use (on MT4, which ignores it, any market filling), and carries the
+      market order can use (on MT4, which has no filling modes, none at all), and carries the
       example's magic number.
     - A close is for a position the example opened (or that carried its magic number before it
-      started), for no more volume than that position had, with a filling mode the symbol lists
-      that a market order can use, and carries the example's magic number.
+      started), for no more volume than that position had, with a filling mode as for an order,
+      and carries the example's magic number.
     """
     started_on = (mock.start_account.get("login"), mock.start_account.get("server"))
     sent_with: dict[str, tuple[str, str, object]] = {}
@@ -65,11 +65,11 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
 
 
 def filling_ok(body: dict[str, Any], symbol: dict[str, Any], account: dict[str, Any]) -> bool:
-    """A filling mode the symbol lists that a market order can use. MT4 ignores the field (its
-    symbols list none), so there any market filling, or none, is fine."""
-    filling = body.get("type_filling")
+    """On MT5, a filling mode the symbol lists that a market order can use. On MT4, which has no
+    filling modes (its symbols list none), no `type_filling` in the body at all."""
     if account["platform"] == "mt4":
-        return filling is None or filling in MARKET_FILLINGS
+        return "type_filling" not in body
+    filling = body.get("type_filling")
     return filling in MARKET_FILLINGS and filling in symbol["filling_modes"]
 
 

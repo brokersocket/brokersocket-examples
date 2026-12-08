@@ -13,7 +13,7 @@ dev = [
   "ruff==0.17.4",
   "pyright==1.1.414",
   # The examples' own dependencies, so pyright can check them from here.
-  "brokersocket==0.1.0",
+  "brokersocket==0.2.0",
   "pandas==2.3.3",
   "pandas-stubs==2.3.3.260113",
   "httpx==0.28.1",

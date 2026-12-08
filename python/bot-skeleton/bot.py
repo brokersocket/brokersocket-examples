@@ -54,10 +54,8 @@ Want = Literal["long", "flat"]
 MARKET_FILLINGS: tuple[Literal["fok", "ioc"], ...] = ("fok", "ioc")
 
 
-def market_filling(allowed: list[str], mt4: bool) -> Literal["fok", "ioc"] | None:
-    """A filling mode the symbol allows that a market order can use, if there is one."""
-    if mt4 and not allowed:
-        return "fok"  # MT4 symbols list no filling modes and MT4 ignores it; SDK 0.1.x needs one
+def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
+    """A filling mode an MT5 symbol allows that a market order can use, if there is one."""
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
 
 
@@ -174,12 +172,14 @@ class Bot:
         account = self.check_account()
         self.identity = (account["login"], account["server"])
         symbol = acct.symbols.get(SYMBOL)
-        filling = market_filling(symbol["filling_modes"], account.get("platform") == "mt4")
-        if filling is None:
-            raise Stop(f"{SYMBOL} allows neither fok nor ioc: no market orders.")
+        # None on MT4, which has no filling modes: the trades then leave type_filling out.
+        self.filling: Literal["fok", "ioc"] | None = None
+        if account["platform"] != "mt4":
+            self.filling = market_filling(symbol["filling_modes"])
+            if self.filling is None:
+                raise Stop(f"{SYMBOL} allows neither fok nor ioc: no market orders.")
         if symbol.get("trading") != "full":
             raise Stop(f"{SYMBOL} can't be bought and sold now (trading: {symbol.get('trading')}).")
-        self.filling: Literal["fok", "ioc"] = filling
         self.volume = symbol["volume_min"]
         self.needs_price = symbol.get("execution") in ("instant", "request")
         self.prices: list[float] = []

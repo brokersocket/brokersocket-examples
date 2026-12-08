@@ -31,10 +31,8 @@ LOCK = pathlib.Path("quickstart-journal.lock")
 MARKET_FILLINGS: tuple[Literal["fok", "ioc"], ...] = ("fok", "ioc")
 
 
-def market_filling(allowed: list[str], mt4: bool) -> Literal["fok", "ioc"] | None:
-    """A filling mode the symbol allows that a market order can use, if there is one."""
-    if mt4 and not allowed:
-        return "fok"  # MT4 symbols list no filling modes and MT4 ignores it; SDK 0.1.x needs one
+def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
+    """A filling mode an MT5 symbol allows that a market order can use, if there is one."""
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
 
 
@@ -161,7 +159,7 @@ def main() -> None:
     )
     started_on = (account["login"], account["server"])
     check_account(account, started_on)
-    mt4 = account.get("platform") == "mt4"  # "mt5" or "mt4"
+    mt4 = account["platform"] == "mt4"  # "mt5" or "mt4"
 
     lock_journal()
     round_trip(acct, started_on, mt4)
@@ -180,11 +178,15 @@ def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
         )
 
     # A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A
-    # market order can use fok or ioc.
+    # market order can use fok or ioc. MT4 has no filling modes, so there the trades leave it out.
     symbol = acct.symbols.get(SYMBOL)
-    filling = market_filling(symbol["filling_modes"], mt4)
-    if filling is None:
-        stop(f"{SYMBOL} allows neither fok nor ioc ({symbol['filling_modes']}): no market order.")
+    filling = None
+    if not mt4:
+        filling = market_filling(symbol["filling_modes"])
+        if filling is None:
+            stop(
+                f"{SYMBOL} allows neither fok nor ioc ({symbol['filling_modes']}): no market order."
+            )
     if symbol.get("trading") != "full":
         stop(f"{SYMBOL} can't be bought and sold now (trading: {symbol.get('trading')}).")
     volume = symbol["volume_min"]
@@ -199,7 +201,7 @@ def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
             symbol=SYMBOL,
             type="buy",
             volume=volume,
-            type_filling=filling,
+            type_filling=filling,  # None (on MT4) is left out of the order
             price=price,
             deviation=DEVIATION if needs_price else None,
             magic=MAGIC,

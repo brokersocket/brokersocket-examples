@@ -52,6 +52,13 @@ RETCODES = {
     10030: "TRADE_RETCODE_INVALID_FILL",
 }
 
+# An MT5 order or close without type_filling is refused (422 invalid_request) before it is sent.
+# MT4 has no filling modes and takes one without it.
+MT5_NEEDS_FILLING = (
+    "type_filling is required on MT5 accounts: each symbol allows its own modes (its "
+    "`filling_modes`)"
+)
+
 # On MT4 accounts a result also carries MT4's own error for its retcode: (code, text).
 MT4_ERRORS = {
     10008: (0, "no error"),
@@ -728,6 +735,8 @@ class MockBrokersocket:
 
     def _place(self, call: Call) -> tuple[Json, Json | None] | tuple[int, Json]:
         body: Json = call.body
+        if not self._mt4 and body.get("type_filling") is None:
+            return 422, _refusal("invalid_request", MT5_NEEDS_FILLING)
         if body["type"] not in ("buy", "sell"):
             self.problems.append("the mock only fills market orders")
             return 501, _refusal("mock_unsupported")
@@ -771,6 +780,8 @@ class MockBrokersocket:
 
     def _close(self, ticket: int, call: Call) -> tuple[Json, Json | None] | tuple[int, Json]:
         body: Json = call.body
+        if not self._mt4 and body.get("type_filling") is None:
+            return 422, _refusal("invalid_request", MT5_NEEDS_FILLING)
         position = next((p for p in self.broker.positions if p["ticket"] == ticket), None)
         if position is None:
             return 404, _refusal("no_such_position")
@@ -831,10 +842,12 @@ class MockBrokersocket:
         }
         closed: list[Json] = []
         for position in list(self.broker.positions):
-            symbol = self.broker.symbols[position["symbol"]]
-            modes = symbol["filling_modes"]
-            filling = next((m for m in ("fok", "ioc") if m in modes), modes[0] if modes else None)
-            body = {"volume": position["volume"], "type_filling": filling, "deviation": deviation}
+            body: Json = {"volume": position["volume"], "deviation": deviation}
+            if not self._mt4:  # MT4 has no filling modes: the close leaves it out
+                modes = self.broker.symbols[position["symbol"]]["filling_modes"]
+                body["type_filling"] = next(
+                    (m for m in ("fok", "ioc") if m in modes), modes[0] if modes else None
+                )
             request, effects = self._close(position["ticket"], Call("POST", "", {}, {}, body))
             assert isinstance(request, dict) and isinstance(effects, dict)
             self._apply(effects)
