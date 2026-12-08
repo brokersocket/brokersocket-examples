@@ -94,7 +94,8 @@ def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
     assert "Closed position" in result.stdout
     check_trades(mock, MAGIC)
     place, close = mock.trades()
-    assert place.body["type_filling"] == close.body["type_filling"] == "fok"
+    assert "type_filling" not in place.body
+    assert "type_filling" not in close.body
     assert place.answer["result"]["mt4_error"] == 0
     assert mock.broker.positions == []
 
@@ -246,6 +247,8 @@ def test_says_so_when_a_close_only_partly_fills_on_mt4(
     assert "only partly closed: 0.01 left" in result.stderr
     check_trades(mock, MAGIC)
     place, close = mock.trades()
+    assert "type_filling" not in place.body
+    assert "type_filling" not in close.body
     [left] = mock.broker.positions
     assert close.answer["result"]["remainder_ticket"] == left["ticket"]
     assert left["ticket"] != left["identifier"] == place.answer["result"]["order"]

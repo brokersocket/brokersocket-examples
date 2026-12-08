@@ -21,7 +21,7 @@ Each folder has its own README, an `.env.example` and pinned dependencies. Copy 
 
 These are the habits worth copying from them:
 
-- **Filling mode and volume come from the symbol.** A symbol allows only some filling modes and volumes, and MT5 rejects an order with any other. A market order uses `fok` or `ioc`, whichever the symbol lists; if it lists neither, the example stops and says so. On MT4, which has no filling modes (a symbol's `filling_modes` is empty), the examples send `fok`, which MT4 ignores. The volume is the symbol's `volume_min`.
+- **Filling mode and volume come from the symbol.** A symbol allows only some filling modes and volumes, and MT5 rejects an order with any other. A market order uses `fok` or `ioc`, whichever the symbol lists; if it lists neither, the example stops and says so. On MT4, which has no filling modes (a symbol's `filling_modes` is empty), the examples leave `type_filling` out. The volume is the symbol's `volume_min`.
 - **`completed` doesn't mean filled.** A pending order placed, a change and a cancel can all be `completed`. A fill has a deal: `result.deal` isn't 0.
 - **A key is saved before the trade is sent.** Each trade gets a new key from `new_key()` (Python) or `newKey()` (TypeScript), written to a journal file first. If an answer is lost, the next run finds the open entry and won't trade on top of it.
 - **A pending trade is followed with `requests.wait`**, which only looks the request up and never sends it again.

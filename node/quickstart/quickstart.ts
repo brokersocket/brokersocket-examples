@@ -203,14 +203,14 @@ if (leftovers.length > 0) {
 }
 
 // A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A market
-// order can use fok or ioc.
+// order can use fok or ioc. MT4 has no filling modes, so there the trades leave it out: a field
+// left undefined isn't sent.
 const symbol = await acct.symbols.get(SYMBOL);
-const mt4 = "platform" in account && account.platform === "mt4"; // "mt5" or "mt4"
-const filling =
-  mt4 && symbol.filling_modes.length === 0
-    ? "fok" // MT4 symbols list no filling modes and MT4 ignores it; SDK 0.1.x needs one
-    : (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode));
-if (!filling) stop(`${SYMBOL} allows neither fok nor ioc (${symbol.filling_modes.join(", ")}): no market order.`);
+const mt4 = account.platform === "mt4"; // "mt5" or "mt4"
+const filling = mt4 ? undefined : (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode));
+if (!mt4 && !filling) {
+  stop(`${SYMBOL} allows neither fok nor ioc (${symbol.filling_modes.join(", ")}): no market order.`);
+}
 if (symbol.trading !== "full") stop(`${SYMBOL} can't be bought and sold now (trading: ${symbol.trading}).`);
 const volume = symbol.volume_min;
 const needsPrice = symbol.execution === "instant" || symbol.execution === "request";

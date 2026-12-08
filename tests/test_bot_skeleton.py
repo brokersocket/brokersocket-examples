@@ -67,7 +67,8 @@ def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
     assert result.code == 0, result.output
     check_trades(mock, MAGIC)
     place, close = mock.trades()
-    assert place.body["type_filling"] == close.body["type_filling"] == "fok"
+    assert "type_filling" not in place.body
+    assert "type_filling" not in close.body
     assert mock.broker.positions == []
 
 
