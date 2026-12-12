@@ -159,14 +159,14 @@ def main() -> None:
     )
     started_on = (account["login"], account["server"])
     check_account(account, started_on)
-    mt4 = account["platform"] == "mt4"  # "mt5" or "mt4"
 
     lock_journal()
-    round_trip(acct, started_on, mt4)
+    round_trip(acct, started_on, account["platform"])
 
 
-def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
+def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> None:
     """Buy the smallest volume, follow it to an outcome, and close what it opened."""
+    mt4 = platform == "mt4"  # "mt5", "mt4" or "ctrader"
     settle_journal(acct)
     # A position or order from an earlier run (one that crashed, or settled late) comes first.
     leftovers = [p["ticket"] for p in acct.positions.list() if p["magic"] == MAGIC]
@@ -178,7 +178,8 @@ def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
         )
 
     # A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A
-    # market order can use fok or ioc. MT4 has no filling modes, so there the trades leave it out.
+    # market order can use fok or ioc (a cTrader symbol lists only ioc). MT4 has no filling modes,
+    # so there the trades leave it out.
     symbol = acct.symbols.get(SYMBOL)
     filling = None
     if not mt4:
@@ -223,8 +224,17 @@ def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
         f"Filled: deal {order.result['deal']}, {order.result['volume']} at {order.result['price']}"
     )
 
-    # The position this order opened: its identifier is the order's ticket.
-    opened = order.result["position"] or order.result["order"]
+    # The position this order opened, whose identifier is the result's `position`. On MT5 and MT4
+    # it is also the order's ticket. A cTrader position has an id of its own, so there the order's
+    # ticket never stands in for it.
+    opened = order.result["position"]
+    if not opened:
+        if platform == "ctrader":
+            stop(
+                f"Filled, but the result names no position (order {order.result['order']}). "
+                f"Check the account's open positions for magic {MAGIC} and close it there."
+            )
+        opened = order.result["order"]
     mine = [
         position
         for position in acct.positions.list()

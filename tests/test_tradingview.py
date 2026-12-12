@@ -80,6 +80,18 @@ FIELDS: dict[str, dict[str, str]] = {
 }
 LEVEL_FORMS = {"pips", "points", "price", "percent"}
 
+# Hooks trade MT5, MT4 and cTrader accounts. What a pending entry can't use on each, from
+# docs.brokersocket.com/tradingview-messages ("Pending entries": MT4 has no stop_limit and no `day`
+# expiry) and /ctrader (no stop limit orders, no `day` expiry): the alert is refused there.
+PLATFORMS = ["mt5", "mt4", "ctrader"]
+ENTRY_LIMITS: dict[str, dict[str, set[str]]] = {
+    "mt5": {"type": set(), "expires": set()},
+    "mt4": {"type": {"stop_limit"}, "expires": {"day"}},
+    "ctrader": {"type": {"stop_limit"}, "expires": {"day"}},
+}
+# Templates that work on MT5 only as they are, which the README says next to each.
+MT5_ONLY = {"open-buy-limit.json"}
+
 
 def documented_problems(message: dict[str, Any]) -> list[str]:
     """How a message breaks the documented field rules (the ones the templates use)."""
@@ -104,6 +116,32 @@ def documented_problems(message: dict[str, Any]) -> list[str]:
     if len(message.get("event_id", "")) > 128:
         problems.append("event_id is up to 128 characters")
     return problems
+
+
+def platform_problems(message: dict[str, Any], platform: str) -> list[str]:
+    """What in a message a hook refuses on the platform's accounts."""
+    entry = message.get("entry", {})
+    return [
+        f"entry.{field} {entry[field]} is refused on {platform}"
+        for field, refused in ENTRY_LIMITS[platform].items()
+        if entry.get(field) in refused
+    ]
+
+
+@pytest.mark.parametrize("platform", PLATFORMS)
+@pytest.mark.parametrize("template", TEMPLATES, ids=lambda path: path.name)
+def test_templates_work_on_every_platform_or_the_readme_says_so(
+    template: pathlib.Path, platform: str
+) -> None:
+    problems = platform_problems(json.loads(template.read_text()), platform)
+
+    if template.name in MT5_ONLY and platform != "mt5":
+        assert problems, f"{template.name} works on {platform}: take it out of MT5_ONLY"
+        readme = (ROOT / "tradingview" / "README.md").read_text()
+        [row] = [line for line in readme.splitlines() if line.startswith(f"| [`{template.name}`]")]
+        assert "MT5 only" in row
+    else:
+        assert problems == []
 
 
 @pytest.mark.parametrize("template", TEMPLATES, ids=lambda path: path.name)

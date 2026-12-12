@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Brokersocket trading API",
+    "title": "Brokersocket API",
     "license": {
       "name": ""
     },
@@ -49,6 +49,22 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -125,7 +141,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -243,6 +282,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "content": {
               "application/json": {
@@ -327,7 +382,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -445,6 +523,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TradeRejected"
+                }
+              }
+            }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -578,6 +672,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "content": {
               "application/json": {
@@ -646,7 +756,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -733,15 +866,6 @@
               }
             }
           },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorBody"
-                }
-              }
-            }
-          },
           "415": {
             "content": {
               "application/json": {
@@ -752,6 +876,22 @@
             }
           },
           "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -892,6 +1032,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "content": {
               "application/json": {
@@ -1020,6 +1176,22 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TradeRejected"
+                }
+              }
+            }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             }
@@ -1156,6 +1328,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "content": {
               "application/json": {
@@ -1223,6 +1411,22 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1299,7 +1503,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1374,7 +1601,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1449,7 +1699,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1577,6 +1850,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "headers": {
               "Retry-After": {
@@ -1683,7 +1972,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1782,7 +2094,30 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1839,6 +2174,22 @@
             }
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -1925,6 +2276,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "content": {
               "application/json": {
@@ -1987,6 +2354,22 @@
               }
             }
           },
+          "429": {
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "503": {
             "content": {
               "application/json": {
@@ -2001,6 +2384,3382 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "list_copiers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "create_copier",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCopier"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/preview": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "preview_copier",
+        "parameters": [
+          {
+            "name": "master",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "balance_ratio",
+                "equity_ratio",
+                "multiplier",
+                "fixed",
+                "risk_pct"
+              ]
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "max_lots",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierLotPreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/sandbox": {
+      "post": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "launch_sandbox_copier",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SandboxCopierLaunch"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "copier",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "update_copier",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCopier"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "delete_copier",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/kill-switch": {
+      "post": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "engage_copier_kill_switch",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "lift_copier_kill_switch",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/followers": {
+      "post": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "add_follower",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCopierFollower"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/followers/{follower}": {
+      "patch": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "change_follower",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeFollower"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Copier"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "remove_follower",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierFollowerRemoved"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/followers/{follower}/symbols": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "follower_symbols",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierFollowerSymbols"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "put_follower_symbols",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutFollowerSymbols"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierFollowerSymbols"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/followers/{follower}/symbols/rescan": {
+      "post": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "rescan_follower_symbols",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierFollowerSymbols"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/status": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "copier_status",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/sandbox-tests": {
+      "post": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "sandbox_test",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopierSandboxTest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierSandboxTestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CopierRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/traces": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "copy_traces",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "copied",
+                "max_lots",
+                "stale_price",
+                "stale_age",
+                "unmapped_symbol",
+                "kill_switch",
+                "conflict",
+                "follower_unreachable",
+                "billing_hold",
+                "spec_drift",
+                "paused",
+                "equity_protector",
+                "below_min_lot",
+                "sizing_refused",
+                "broker_rejected",
+                "unknown_outcome",
+                "not_copied_existing"
+              ]
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "filled",
+                "skipped",
+                "failed",
+                "pending"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyTracePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/traces/{trace}": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "copy_trace",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "trace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyTraceDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/copiers/{copier}/scorecard": {
+      "get": {
+        "tags": [
+          "Trade copier"
+        ],
+        "operationId": "copier_scorecard",
+        "parameters": [
+          {
+            "name": "copier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "follower",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierScorecard"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopierRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "operationId": "list_webhooks",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "create_webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewWebhook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}": {
+      "get": {
+        "operationId": "webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "update_webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWebhook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/rotate": {
+      "post": {
+        "operationId": "rotate_webhook_secret",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/pause": {
+      "post": {
+        "operationId": "pause_webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/resume": {
+      "post": {
+        "operationId": "resume_webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/test": {
+      "post": {
+        "operationId": "test_webhook",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookTestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookTestOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WebhookRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/deliveries": {
+      "get": {
+        "operationId": "webhook_deliveries",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "event",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "retrying",
+                "delivered",
+                "failed"
+              ]
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/deliveries/{delivery}": {
+      "get": {
+        "operationId": "webhook_delivery",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/deliveries/{delivery}/replay": {
+      "post": {
+        "operationId": "replay_webhook_delivery",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/{webhook}/deliveries/{delivery}/retry": {
+      "post": {
+        "operationId": "retry_webhook_delivery",
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveryDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
                 }
               }
             }
@@ -3131,7 +6890,8 @@
         "type": "string",
         "enum": [
           "mt5",
-          "mt4"
+          "mt4",
+          "ctrader"
         ]
       },
       "PositionLevels": {
@@ -3996,6 +7756,32 @@
             ],
             "format": "int64",
             "minimum": 0
+          },
+          "sl": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "tp": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "ctrader_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ctrader_error_text": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -4017,6 +7803,2954 @@
           "specified",
           "specified_day"
         ]
+      },
+      "GatewayError": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierRefusal": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "not_found",
+              "invalid",
+              "conflict",
+              "forbidden",
+              "host_unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "server",
+          "platform",
+          "region",
+          "location",
+          "host_kind",
+          "sandbox",
+          "sandbox_role"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "integer"
+          },
+          "server": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "mt5",
+              "mt4",
+              "ctrader"
+            ]
+          },
+          "region": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "host_kind": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "dedicated",
+              "internal",
+              "sandbox"
+            ]
+          },
+          "sandbox": {
+            "type": "boolean"
+          },
+          "sandbox_role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "copy_follower",
+              null
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSymbolCounts": {
+        "type": "object",
+        "required": [
+          "to_check",
+          "unmapped",
+          "confirmed"
+        ],
+        "properties": {
+          "to_check": {
+            "type": "integer"
+          },
+          "unmapped": {
+            "type": "integer"
+          },
+          "confirmed": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierLast24h": {
+        "type": "object",
+        "required": [
+          "copied",
+          "skipped",
+          "last_copy_ms"
+        ],
+        "properties": {
+          "copied": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "last_copy_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSizing": {
+        "type": "object",
+        "required": [
+          "mode",
+          "value"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "balance_ratio",
+              "equity_ratio",
+              "multiplier",
+              "fixed",
+              "risk_pct"
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierPriceDistance": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "pips",
+              "percent"
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FollowerSettings": {
+        "type": "object",
+        "required": [
+          "sizing",
+          "max_lots",
+          "sltp",
+          "reverse",
+          "pending",
+          "max_age_ms",
+          "max_price_distance",
+          "daily_drawdown_pct"
+        ],
+        "properties": {
+          "sizing": {
+            "$ref": "#/components/schemas/CopierSizing"
+          },
+          "max_lots": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sltp": {
+            "type": "string",
+            "enum": [
+              "distance",
+              "exact_price",
+              "none"
+            ]
+          },
+          "reverse": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "string",
+            "enum": [
+              "copy_on_fill",
+              "mirror_pending"
+            ]
+          },
+          "max_age_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_price_distance": {
+            "$ref": "#/components/schemas/CopierPriceDistance"
+          },
+          "daily_drawdown_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "FollowerSettingsInput": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "sizing": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierSizing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_lots": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sltp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "distance",
+              "exact_price",
+              "none",
+              null
+            ]
+          },
+          "reverse": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "pending": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "copy_on_fill",
+              "mirror_pending",
+              null
+            ]
+          },
+          "max_age_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "max_price_distance": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierPriceDistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "daily_drawdown_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierFollowerBrief": {
+        "type": "object",
+        "required": [
+          "id",
+          "account",
+          "enabled"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "account": {
+            "$ref": "#/components/schemas/CopierAccount"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierFollower": {
+        "type": "object",
+        "required": [
+          "id",
+          "account",
+          "enabled",
+          "settings",
+          "resume_seq",
+          "hop",
+          "engine_status",
+          "engine_reason",
+          "engine_symbol",
+          "engine_status_at",
+          "symbols"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "account": {
+            "$ref": "#/components/schemas/CopierAccount"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/FollowerSettings"
+          },
+          "resume_seq": {
+            "type": "integer"
+          },
+          "hop": {
+            "type": "string",
+            "enum": [
+              "same_host",
+              "cross_host"
+            ]
+          },
+          "engine_status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "synced",
+              "paused",
+              "conflict",
+              "spec_drift",
+              "stalled",
+              "equity_protector",
+              "kill_switch",
+              "billing_hold",
+              "disconnected",
+              null
+            ]
+          },
+          "engine_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engine_symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engine_status_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "symbols": {
+            "$ref": "#/components/schemas/CopierSymbolCounts"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "kill_switch",
+          "kill_switch_at",
+          "is_sandbox",
+          "revision",
+          "applied",
+          "master",
+          "followers",
+          "symbols",
+          "last_24h",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ]
+          },
+          "kill_switch": {
+            "type": "boolean"
+          },
+          "kill_switch_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "is_sandbox": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "master": {
+            "$ref": "#/components/schemas/CopierAccount"
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierFollowerBrief"
+            }
+          },
+          "symbols": {
+            "$ref": "#/components/schemas/CopierSymbolCounts"
+          },
+          "last_24h": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierLast24h"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Copier": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "kill_switch",
+          "kill_switch_at",
+          "is_sandbox",
+          "revision",
+          "applied",
+          "pending_hosts",
+          "master",
+          "followers",
+          "symbols",
+          "last_24h",
+          "created_by",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ]
+          },
+          "kill_switch": {
+            "type": "boolean"
+          },
+          "kill_switch_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "is_sandbox": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "pending_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "master": {
+            "$ref": "#/components/schemas/CopierAccount"
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierFollower"
+            }
+          },
+          "symbols": {
+            "$ref": "#/components/schemas/CopierSymbolCounts"
+          },
+          "last_24h": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierLast24h"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierList": {
+        "type": "object",
+        "required": [
+          "copiers"
+        ],
+        "properties": {
+          "copiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierSummary"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierDeleted": {
+        "type": "object",
+        "required": [
+          "copier",
+          "deleted",
+          "message"
+        ],
+        "properties": {
+          "copier": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierFollowerRemoved": {
+        "type": "object",
+        "required": [
+          "copier",
+          "message"
+        ],
+        "properties": {
+          "copier": {
+            "$ref": "#/components/schemas/Copier"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SandboxCopierLaunch": {
+        "type": "object",
+        "required": [
+          "copier",
+          "created"
+        ],
+        "properties": {
+          "copier": {
+            "$ref": "#/components/schemas/Copier"
+          },
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSandboxTest": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "partial_close",
+              "move_sl_breakeven",
+              "stale_price",
+              "kill_switch"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSandboxTestResult": {
+        "type": "object",
+        "required": [
+          "action",
+          "ticket",
+          "message"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "partial_close",
+              "move_sl_breakeven",
+              "stale_price",
+              "kill_switch"
+            ]
+          },
+          "ticket": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierLotPreviewRow": {
+        "type": "object",
+        "required": [
+          "master_symbol",
+          "follower_symbol",
+          "tier",
+          "master_contract_size",
+          "follower_contract_size",
+          "lots",
+          "capped",
+          "normalized"
+        ],
+        "properties": {
+          "master_symbol": {
+            "type": "string"
+          },
+          "follower_symbol": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "suffix",
+              "alias"
+            ]
+          },
+          "master_contract_size": {
+            "type": "number"
+          },
+          "follower_contract_size": {
+            "type": "number"
+          },
+          "lots": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "normalized": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierLotPreview": {
+        "type": "object",
+        "required": [
+          "master",
+          "follower",
+          "sizing",
+          "max_lots",
+          "factor",
+          "master_balance",
+          "follower_balance",
+          "master_equity",
+          "follower_equity",
+          "master_currency",
+          "follower_currency",
+          "rows"
+        ],
+        "properties": {
+          "master": {
+            "type": "string"
+          },
+          "follower": {
+            "type": "string"
+          },
+          "sizing": {
+            "$ref": "#/components/schemas/CopierSizing"
+          },
+          "max_lots": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "factor": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "master_balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "follower_balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "master_equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "follower_equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "master_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "follower_currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierLotPreviewRow"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSymbolSpec": {
+        "type": "object",
+        "required": [
+          "name",
+          "contract_size",
+          "digits",
+          "profit_currency",
+          "volume_min",
+          "volume_step",
+          "volume_max"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "contract_size": {
+            "type": "number"
+          },
+          "digits": {
+            "type": "integer"
+          },
+          "profit_currency": {
+            "type": "string"
+          },
+          "volume_min": {
+            "type": "number"
+          },
+          "volume_step": {
+            "type": "number"
+          },
+          "volume_max": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSymbolFingerprint": {
+        "type": "object",
+        "required": [
+          "contract_size",
+          "digits",
+          "profit_currency"
+        ],
+        "properties": {
+          "contract_size": {
+            "type": "number"
+          },
+          "digits": {
+            "type": "integer"
+          },
+          "profit_currency": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSymbolMapping": {
+        "type": "object",
+        "required": [
+          "master",
+          "follower",
+          "tier",
+          "confirmed",
+          "source",
+          "master_spec",
+          "follower_spec",
+          "master_fingerprint",
+          "follower_fingerprint",
+          "drift",
+          "preview_lots",
+          "capped",
+          "normalized"
+        ],
+        "properties": {
+          "master": {
+            "type": "string"
+          },
+          "follower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "suffix",
+              "alias",
+              "manual",
+              "unmapped"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "traded",
+              "fx_major",
+              "listed",
+              "stored"
+            ]
+          },
+          "master_spec": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierSymbolSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "follower_spec": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierSymbolSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "master_fingerprint": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierSymbolFingerprint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "follower_fingerprint": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierSymbolFingerprint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "drift": {
+            "type": "boolean"
+          },
+          "preview_lots": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "capped": {
+            "type": "boolean"
+          },
+          "normalized": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierFollowerSymbols": {
+        "type": "object",
+        "required": [
+          "copier",
+          "follower",
+          "master_account",
+          "follower_account",
+          "mappings",
+          "counts",
+          "follower_symbols",
+          "master_specs_read",
+          "follower_specs_read"
+        ],
+        "properties": {
+          "copier": {
+            "type": "string"
+          },
+          "follower": {
+            "type": "string"
+          },
+          "master_account": {
+            "type": "string"
+          },
+          "follower_account": {
+            "type": "string"
+          },
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierSymbolMapping"
+            }
+          },
+          "counts": {
+            "$ref": "#/components/schemas/CopierSymbolCounts"
+          },
+          "follower_symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "master_specs_read": {
+            "type": "boolean"
+          },
+          "follower_specs_read": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSymbolChoice": {
+        "type": "object",
+        "required": [
+          "master",
+          "confirmed"
+        ],
+        "properties": {
+          "master": {
+            "type": "string"
+          },
+          "follower": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PutFollowerSymbols": {
+        "type": "object",
+        "required": [
+          "mappings"
+        ],
+        "properties": {
+          "mappings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierSymbolChoice"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierPosition": {
+        "type": "object",
+        "required": [
+          "ticket",
+          "symbol",
+          "side",
+          "volume",
+          "price_open",
+          "sl",
+          "tp",
+          "profit"
+        ],
+        "properties": {
+          "ticket": {
+            "type": "integer"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "volume": {
+            "type": "number"
+          },
+          "price_open": {
+            "type": "number"
+          },
+          "sl": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tp": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "profit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierMasterLive": {
+        "type": "object",
+        "required": [
+          "account",
+          "connected",
+          "balance",
+          "equity",
+          "currency",
+          "open_positions",
+          "positions",
+          "feed"
+        ],
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open_positions": {
+            "type": "integer"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierPosition"
+            }
+          },
+          "feed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "push",
+              "poll",
+              null
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierSymbolBlock": {
+        "type": "object",
+        "required": [
+          "symbol",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierFollowerLive": {
+        "type": "object",
+        "required": [
+          "follower",
+          "account",
+          "status",
+          "reason",
+          "symbol",
+          "symbols",
+          "balance",
+          "equity",
+          "currency",
+          "open_positions",
+          "positions",
+          "daily_drawdown_pct",
+          "daily_drawdown_limit_pct",
+          "last_snapshot_ms",
+          "hop"
+        ],
+        "properties": {
+          "follower": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "synced",
+              "paused",
+              "conflict",
+              "spec_drift",
+              "stalled",
+              "equity_protector",
+              "kill_switch",
+              "billing_hold",
+              "disconnected"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "symbols": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierSymbolBlock"
+            }
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open_positions": {
+            "type": "integer"
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierPosition"
+            }
+          },
+          "daily_drawdown_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "daily_drawdown_limit_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "last_snapshot_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hop": {
+            "type": "string",
+            "enum": [
+              "same_host",
+              "cross_host"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierStatus": {
+        "type": "object",
+        "required": [
+          "copier",
+          "revision",
+          "master",
+          "followers",
+          "unanswered_hosts",
+          "checked_ms"
+        ],
+        "properties": {
+          "copier": {
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "master": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierMasterLive"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopierFollowerLive"
+            }
+          },
+          "unanswered_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "checked_ms": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopyTrace": {
+        "type": "object",
+        "required": [
+          "id",
+          "copier",
+          "master",
+          "seq",
+          "follower",
+          "position",
+          "kind",
+          "master_symbol",
+          "follower_symbol",
+          "side",
+          "master_side",
+          "master_volume",
+          "follower_volume",
+          "result",
+          "code",
+          "message",
+          "master_fill_ms",
+          "seen_ms",
+          "decided_ms",
+          "sent_ms",
+          "follower_fill_ms",
+          "master_price",
+          "follower_price",
+          "slippage_pips",
+          "slippage_money",
+          "currency",
+          "ticket",
+          "plan",
+          "delay_ms"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "copier": {
+            "type": "string"
+          },
+          "master": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "follower": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open",
+              "partial_close",
+              "close",
+              "modify_sltp",
+              "pending_place",
+              "pending_modify",
+              "pending_cancel"
+            ]
+          },
+          "master_symbol": {
+            "type": "string"
+          },
+          "follower_symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "master_side": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "buy",
+              "sell",
+              null
+            ]
+          },
+          "master_volume": {
+            "type": "number"
+          },
+          "follower_volume": {
+            "type": "number"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "filled",
+              "skipped",
+              "failed",
+              "pending"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "copied",
+              "max_lots",
+              "stale_price",
+              "stale_age",
+              "unmapped_symbol",
+              "kill_switch",
+              "conflict",
+              "follower_unreachable",
+              "billing_hold",
+              "spec_drift",
+              "paused",
+              "equity_protector",
+              "below_min_lot",
+              "sizing_refused",
+              "broker_rejected",
+              "unknown_outcome",
+              "not_copied_existing"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "master_fill_ms": {
+            "type": "integer"
+          },
+          "seen_ms": {
+            "type": "integer"
+          },
+          "decided_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sent_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "follower_fill_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "master_price": {
+            "type": "number"
+          },
+          "follower_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slippage_pips": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slippage_money": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ticket": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delay_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopyTraceStep": {
+        "type": "object",
+        "required": [
+          "name",
+          "at_ms",
+          "ms"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "master_fill",
+              "seen",
+              "decided",
+              "sent",
+              "follower_fill"
+            ]
+          },
+          "at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopyTraceDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "copier",
+          "master",
+          "seq",
+          "follower",
+          "position",
+          "kind",
+          "master_symbol",
+          "follower_symbol",
+          "side",
+          "master_side",
+          "master_volume",
+          "follower_volume",
+          "result",
+          "code",
+          "message",
+          "master_fill_ms",
+          "seen_ms",
+          "decided_ms",
+          "sent_ms",
+          "follower_fill_ms",
+          "master_price",
+          "follower_price",
+          "slippage_pips",
+          "slippage_money",
+          "currency",
+          "ticket",
+          "plan",
+          "delay_ms",
+          "steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "copier": {
+            "type": "string"
+          },
+          "master": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "follower": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open",
+              "partial_close",
+              "close",
+              "modify_sltp",
+              "pending_place",
+              "pending_modify",
+              "pending_cancel"
+            ]
+          },
+          "master_symbol": {
+            "type": "string"
+          },
+          "follower_symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "master_side": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "buy",
+              "sell",
+              null
+            ]
+          },
+          "master_volume": {
+            "type": "number"
+          },
+          "follower_volume": {
+            "type": "number"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "filled",
+              "skipped",
+              "failed",
+              "pending"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "copied",
+              "max_lots",
+              "stale_price",
+              "stale_age",
+              "unmapped_symbol",
+              "kill_switch",
+              "conflict",
+              "follower_unreachable",
+              "billing_hold",
+              "spec_drift",
+              "paused",
+              "equity_protector",
+              "below_min_lot",
+              "sizing_refused",
+              "broker_rejected",
+              "unknown_outcome",
+              "not_copied_existing"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "master_fill_ms": {
+            "type": "integer"
+          },
+          "seen_ms": {
+            "type": "integer"
+          },
+          "decided_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sent_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "follower_fill_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "master_price": {
+            "type": "number"
+          },
+          "follower_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slippage_pips": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "slippage_money": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ticket": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delay_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopyTraceStep"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopyTracePage": {
+        "type": "object",
+        "required": [
+          "traces",
+          "next",
+          "count_24h"
+        ],
+        "properties": {
+          "traces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CopyTrace"
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "count_24h": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CopierScorecard": {
+        "type": "object",
+        "required": [
+          "days",
+          "median_delay_ms",
+          "p95_delay_ms",
+          "fill_rate",
+          "avg_slippage_pips",
+          "avg_slippage_money",
+          "currency",
+          "worst_daily_drawdown_pct",
+          "last_snapshot_ms"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer"
+          },
+          "median_delay_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "p95_delay_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "fill_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "avg_slippage_pips": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "avg_slippage_money": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "worst_daily_drawdown_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "last_snapshot_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateCopierFollower": {
+        "type": "object",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "settings": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FollowerSettingsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateCopier": {
+        "type": "object",
+        "required": [
+          "name",
+          "master_account",
+          "followers"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "master_account": {
+            "type": "string"
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateCopierFollower"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateCopier": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "active",
+              "paused",
+              null
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChangeFollower": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "settings": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FollowerSettingsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "resume": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookEventType": {
+        "type": "string",
+        "enum": [
+          "deal.created",
+          "request.settled",
+          "order.closed",
+          "account.disconnected",
+          "account.reconnected",
+          "account.status",
+          "kill_switch.engaged",
+          "kill_switch.lifted",
+          "billing_hold.on",
+          "billing_hold.off",
+          "alert.refused",
+          "delivery.completed",
+          "delivery.failed"
+        ]
+      },
+      "WebhookEventPattern": {
+        "type": "string",
+        "enum": [
+          "*",
+          "deal.created",
+          "request.settled",
+          "order.closed",
+          "account.disconnected",
+          "account.reconnected",
+          "account.status",
+          "kill_switch.engaged",
+          "kill_switch.lifted",
+          "billing_hold.on",
+          "billing_hold.off",
+          "alert.refused",
+          "delivery.completed",
+          "delivery.failed",
+          "trading.*",
+          "account_health.*",
+          "tradingview.*",
+          "deal.*",
+          "request.*",
+          "order.*",
+          "account.*",
+          "kill_switch.*",
+          "billing_hold.*",
+          "alert.*",
+          "delivery.*"
+        ]
+      },
+      "WebhookRotation": {
+        "type": "object",
+        "required": [
+          "previous_expires_at",
+          "rotated_at",
+          "rotated_by"
+        ],
+        "properties": {
+          "previous_expires_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rotated_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rotated_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookHealth": {
+        "type": "object",
+        "required": [
+          "consecutive_failures",
+          "failing_since",
+          "last_failure_status",
+          "last_failure_error"
+        ],
+        "properties": {
+          "consecutive_failures": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "failing_since": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "last_failure_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "last_failure_error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "timeout",
+              "connect_failed",
+              "dns_failed",
+              "blocked_address",
+              null
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookStats": {
+        "type": "object",
+        "required": [
+          "last_delivery_at",
+          "delivered_24h",
+          "failed_24h",
+          "deliveries_30d"
+        ],
+        "properties": {
+          "last_delivery_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "delivered_24h": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "failed_24h": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "deliveries_30d": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "Webhook": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "url",
+          "events",
+          "matches",
+          "accounts",
+          "status",
+          "paused_at",
+          "secret_hint",
+          "rotation",
+          "health",
+          "stats",
+          "created_by",
+          "created_via",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventPattern"
+            }
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventType"
+            }
+          },
+          "accounts": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused",
+              "auto_paused"
+            ]
+          },
+          "paused_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "secret_hint": {
+            "type": "string"
+          },
+          "rotation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookRotation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "health": {
+            "$ref": "#/components/schemas/WebhookHealth"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/WebhookStats"
+          },
+          "created_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_via": {
+            "type": "string",
+            "enum": [
+              "dashboard",
+              "api",
+              "mcp"
+            ]
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookList": {
+        "type": "object",
+        "required": [
+          "webhooks"
+        ],
+        "properties": {
+          "webhooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Webhook"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewWebhook": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "events"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventPattern"
+            }
+          },
+          "accounts": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ChangeWebhook": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2048
+          },
+          "events": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventPattern"
+            }
+          },
+          "accounts": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WebhookDeleted": {
+        "type": "object",
+        "required": [
+          "deleted",
+          "id"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookTestRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resume": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "WebhookDeliveryEndpoint": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookDeliveryAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "server",
+          "login"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "server": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookDelivery": {
+        "type": "object",
+        "required": [
+          "id",
+          "event_id",
+          "event_type",
+          "endpoint",
+          "account",
+          "test",
+          "replay_of",
+          "state",
+          "attempts",
+          "max_attempts",
+          "last_status",
+          "last_error",
+          "last_latency_ms",
+          "next_attempt_at",
+          "delivered_at",
+          "happened_at",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "deal.created",
+              "request.settled",
+              "order.closed",
+              "account.disconnected",
+              "account.reconnected",
+              "account.status",
+              "kill_switch.engaged",
+              "kill_switch.lifted",
+              "billing_hold.on",
+              "billing_hold.off",
+              "alert.refused",
+              "delivery.completed",
+              "delivery.failed",
+              "webhook.test"
+            ]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/WebhookDeliveryEndpoint"
+          },
+          "account": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookDeliveryAccount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "replay_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "retrying",
+              "delivered",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_attempts": {
+            "type": "integer",
+            "enum": [
+              1,
+              8
+            ]
+          },
+          "last_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "timeout",
+              "connect_failed",
+              "dns_failed",
+              "blocked_address",
+              null
+            ]
+          },
+          "last_latency_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "next_attempt_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "delivered_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "happened_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookDeliveryPage": {
+        "type": "object",
+        "required": [
+          "deliveries",
+          "next"
+        ],
+        "properties": {
+          "deliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookDelivery"
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookAttempt": {
+        "type": "object",
+        "required": [
+          "number",
+          "started_at",
+          "status",
+          "error",
+          "latency_ms",
+          "response"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          "started_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "timeout",
+              "connect_failed",
+              "dns_failed",
+              "blocked_address",
+              null
+            ]
+          },
+          "latency_ms": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "response": {
+            "type": "object",
+            "required": [
+              "headers",
+              "body"
+            ],
+            "properties": {
+              "headers": {
+                "type": "object",
+                "properties": {
+                  "content-type": {
+                    "type": "string"
+                  },
+                  "retry-after": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "body": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookDeliveryRequest": {
+        "type": "object",
+        "required": [
+          "method",
+          "path",
+          "headers"
+        ],
+        "properties": {
+          "method": {
+            "type": "string",
+            "const": "POST"
+          },
+          "path": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object",
+            "required": [
+              "Content-Type",
+              "Webhook-Id"
+            ],
+            "properties": {
+              "Content-Type": {
+                "type": "string",
+                "const": "application/json"
+              },
+              "Webhook-Id": {
+                "type": "string"
+              },
+              "Webhook-Timestamp": {
+                "type": "string"
+              },
+              "Webhook-Signature": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookDeliveryDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "event_id",
+          "event_type",
+          "endpoint",
+          "account",
+          "test",
+          "replay_of",
+          "state",
+          "attempts",
+          "max_attempts",
+          "last_status",
+          "last_error",
+          "last_latency_ms",
+          "next_attempt_at",
+          "delivered_at",
+          "happened_at",
+          "created_at",
+          "payload",
+          "request",
+          "attempt_log"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "deal.created",
+              "request.settled",
+              "order.closed",
+              "account.disconnected",
+              "account.reconnected",
+              "account.status",
+              "kill_switch.engaged",
+              "kill_switch.lifted",
+              "billing_hold.on",
+              "billing_hold.off",
+              "alert.refused",
+              "delivery.completed",
+              "delivery.failed",
+              "webhook.test"
+            ]
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/WebhookDeliveryEndpoint"
+          },
+          "account": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookDeliveryAccount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "test": {
+            "type": "boolean"
+          },
+          "replay_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "retrying",
+              "delivered",
+              "failed"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "max_attempts": {
+            "type": "integer",
+            "enum": [
+              1,
+              8
+            ]
+          },
+          "last_status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "timeout",
+              "connect_failed",
+              "dns_failed",
+              "blocked_address",
+              null
+            ]
+          },
+          "last_latency_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "next_attempt_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "delivered_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "happened_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "payload": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "request": {
+            "$ref": "#/components/schemas/WebhookDeliveryRequest"
+          },
+          "attempt_log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookAttempt"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookTestOutcome": {
+        "type": "object",
+        "required": [
+          "delivery",
+          "webhook"
+        ],
+        "properties": {
+          "delivery": {
+            "$ref": "#/components/schemas/WebhookDeliveryDetail"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/Webhook"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookRefusal": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "not_found",
+              "invalid_request",
+              "too_many_webhooks",
+              "endpoint_paused",
+              "not_retrying",
+              "not_replayable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -4049,6 +10783,12 @@
     },
     {
       "name": "Kill switch"
+    },
+    {
+      "name": "Trade copier"
+    },
+    {
+      "name": "Webhooks"
     }
   ]
 }

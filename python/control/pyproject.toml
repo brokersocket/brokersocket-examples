@@ -1,0 +1,9 @@
+[project]
+name = "brokersocket-control"
+version = "0"
+description = "The workspace's Trade copiers and webhooks, read with the API key."
+requires-python = ">=3.10"
+dependencies = ["brokersocket==0.3.0"]
+
+[tool.uv]
+package = false

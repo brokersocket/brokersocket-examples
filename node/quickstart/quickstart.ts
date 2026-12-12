@@ -203,10 +203,10 @@ if (leftovers.length > 0) {
 }
 
 // A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A market
-// order can use fok or ioc. MT4 has no filling modes, so there the trades leave it out: a field
-// left undefined isn't sent.
+// order can use fok or ioc (a cTrader symbol lists only ioc). MT4 has no filling modes, so there the trades leave
+// it out: a field left undefined isn't sent.
 const symbol = await acct.symbols.get(SYMBOL);
-const mt4 = account.platform === "mt4"; // "mt5" or "mt4"
+const mt4 = account.platform === "mt4"; // "mt5", "mt4" or "ctrader"
 const filling = mt4 ? undefined : (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode));
 if (!mt4 && !filling) {
   stop(`${SYMBOL} allows neither fok nor ioc (${symbol.filling_modes.join(", ")}): no market order.`);
@@ -235,7 +235,13 @@ switch (order.kind) {
     }
     console.log(`Filled: deal ${order.result.deal}, ${order.result.volume} at ${order.result.price}`);
 
-    // The position this order opened: its identifier is the order's ticket.
+    // The position this order opened, whose identifier is the result's `position`. On MT5 and MT4 it is also
+    // the order's ticket. A cTrader position has an id of its own, so there the order's ticket never stands in for it.
+    if (!order.result.position && account.platform === "ctrader") {
+      stop(
+        `Filled, but the result names no position (order ${order.result.order}). Check the account's open positions for magic ${MAGIC} and close it there.`,
+      );
+    }
     const opened = order.result.position || order.result.order;
     const mine = (await acct.positions.list()).filter((p) => p.identifier === opened && p.magic === MAGIC);
     if (mine.length === 0) console.log("Its position is already closed.");

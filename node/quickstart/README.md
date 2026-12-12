@@ -1,9 +1,9 @@
 # Quickstart (TypeScript)
 
-Reads a demo account, buys the smallest volume the symbol allows, handles the outcome, and closes the position it opened. The same script as [`python/quickstart`](../../python/quickstart), with the same safeguards, on MT5 and MT4 accounts:
+Reads a demo account, buys the smallest volume the symbol allows, handles the outcome, and closes the position it opened. The same script as [`python/quickstart`](../../python/quickstart), with the same safeguards, on MT5, MT4 and cTrader accounts:
 
 - It stops unless the account's `trade_mode` is `demo`, it is a hedging account, it is connected and trading is allowed.
-- It takes the filling mode (`fok` or `ioc`) and the volume (`volume_min`) from the symbol, and stops if the symbol allows neither mode. On an MT4 account (`platform` is `mt4`), which has no filling modes, it leaves `type_filling` out. Where the symbol executes on request or instantly, it sends the current price with a deviation.
+- It takes the filling mode (`fok` or `ioc`) and the volume (`volume_min`) from the symbol, and stops if the symbol allows neither mode. On an MT4 account (`platform` is `mt4`), which has no filling modes, it leaves `type_filling` out; a cTrader symbol lists only `ioc`. Where the symbol executes on request or instantly, it sends the current price with a deviation.
 - Its orders carry magic number `4021`, and it only closes the position its own order opened. It won't buy while a position or pending order with that number is still on the account from an earlier run.
 - Each trade's idempotency key (`newKey()`) is written to `quickstart-journal.jsonl` before the trade is sent. A `pending` answer is followed with `requests.wait`. If the answer to a trade is lost, the next run stops until you have checked the account.
 - It reads the account again before each trade, and stops if it is no longer demo, connected with trading allowed, or on the same login and server. One run at a time uses the journal in a folder (`quickstart-journal.lock`, the same lock the Python quickstart uses; delete it only if a run was killed outright and no run is going).

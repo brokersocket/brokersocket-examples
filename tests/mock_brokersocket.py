@@ -1,16 +1,18 @@
 """A local mock of the Brokersocket API and a TradingView hook.
 
 The examples run against it as they are, with BROKERSOCKET_BASE_URL pointing here and a made-up key.
-It keeps one demo account's positions, pending orders, deals and trade requests (an MT5 account, or
-an MT4 one with `broker.account["platform"] = "mt4"`), answers the calls the examples make the way
-the docs at docs.brokersocket.com describe, and checks the shape of every request body and every
-answer against the API's OpenAPI document (tests/openapi.json, written by
-tests/snapshot_openapi.py), so its fields and states can't drift from the API's without a test
-failing. That checks shapes, not behaviour: what the mock does with a call is modelled on the docs.
+It keeps one demo account's positions, pending orders, deals and trade requests (an MT5 account,
+or an MT4 or cTrader one with `broker.use_platform(...)`), and the workspace's copiers and webhooks
+(GET /v1/copiers and GET /v1/webhooks). It answers the calls the examples make the way the docs at
+docs.brokersocket.com describe, and checks the shape of every request body and every answer against
+the API's OpenAPI document (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields
+and states can't drift from the API's without a test failing. That checks shapes, not behaviour:
+what the mock does with a call is modelled on the docs and the engine.
 
 Tests change the account through `broker` before an example runs (its trade mode, a symbol's
 filling modes, what the next trade answers) and read `calls` afterwards: every call the example
-made, with the journal files as they were when each trade call arrived.
+made (refused ones too, such as a 401 without the key), with the journal files as they were when
+each trade call arrived.
 """
 
 from __future__ import annotations
@@ -33,6 +35,8 @@ KEY = "bsk_mock0000000000000000000000000000000000000"
 ACCOUNT = "acc_0195f1e2a3b47c8d9e0f1a2b3c4d5e6f"
 HOOK_PATH = "/t/hk_mock0000000000/whk_mock0000000000000000"
 RESERVED_MAGIC = 2**52
+# The workspace's APIs the mock answers beside the account's, served by the control plane.
+CONTROL_PATHS = ("/v1/copiers", "/v1/webhooks")
 
 Json = dict[str, Any]
 
@@ -58,6 +62,14 @@ MT5_NEEDS_FILLING = (
     "type_filling is required on MT5 accounts: each symbol allows its own modes (its "
     "`filling_modes`)"
 )
+# cTrader fills a market order or a close immediate or cancel only: `ioc` when left out, and any
+# other mode is refused (422 not_supported_on_ctrader) before anything is recorded or sent.
+CTRADER_FILLING = "cTrader fills orders immediate or cancel (ioc) only"
+
+# The filling modes each platform's symbols list: MT5's are each symbol's own (the docs' EURUSD
+# lists ioc), MT4 has none, and cTrader lists only ioc. Every platform the API document lists must
+# be here (tests/test_mock.py checks), so a new platform can't go untested.
+PLATFORM_FILLING_MODES: dict[str, list[str]] = {"mt5": ["ioc"], "mt4": [], "ctrader": ["ioc"]}
 
 # On MT4 accounts a result also carries MT4's own error for its retcode: (code, text).
 MT4_ERRORS = {
@@ -68,6 +80,12 @@ MT4_ERRORS = {
     10014: (131, "invalid trade volume"),
     10015: (129, "invalid price"),
     10018: (132, "market is closed"),
+}
+
+# On cTrader accounts a broker's refusal also carries cTrader's own error for its retcode:
+# (ctrader_error, ctrader_error_text).
+CTRADER_ERRORS = {
+    10018: ("MARKET_CLOSED", "Market is closed"),
 }
 
 STATUS_FOR_STATE = {
@@ -271,6 +289,16 @@ class Broker:
     account_reads: int = 0
     next_ticket: int = 881402400
     next_request: int = 1
+    # The workspace's copiers and webhooks, as GET /v1/copiers and GET /v1/webhooks answer them.
+    copiers: list[Json] = field(default_factory=lambda: copier_summaries())
+    webhooks: list[Json] = field(default_factory=lambda: webhook_list())
+
+    def use_platform(self, platform: str) -> None:
+        """Make the account an MT5, MT4 or cTrader one, its symbols listing that platform's
+        filling modes."""
+        self.account["platform"] = platform
+        for symbol in self.symbols.values():
+            symbol["filling_modes"] = list(PLATFORM_FILLING_MODES[platform])
 
 
 class MockBrokersocket:
@@ -353,13 +381,34 @@ class MockBrokersocket:
         if request.path == HOOK_PATH and request.method == "POST":
             return await self._hook(request)
         prefix = f"/v1/accounts/{ACCOUNT}"
-        if not request.path.startswith("/v1/accounts/"):
+        control = request.path in CONTROL_PATHS
+        if not control and not request.path.startswith("/v1/accounts/"):
             return self._unsupported(request)
-        if request.headers.get("Authorization") != f"Bearer {KEY}":
-            return self._json(401, {"error": "invalid_api_key", "message": "Not a current key."})
-        if request.path != prefix and not request.path.startswith(prefix + "/"):
-            return self._json(404, {"error": "no_such_account", "message": "No such account."})
+        call = await self._record(request)
+        # As the gateway: the key first, then the account, which a key that doesn't own it can't
+        # tell from one that doesn't exist.
+        refusal = _auth_refusal(request.headers.get("Authorization"))
+        other_account = request.path != prefix and not request.path.startswith(prefix + "/")
+        if refusal is None and not control and other_account:
+            refusal = 404, _refusal("no_such_account", "No such account.")
+        if refusal is not None:
+            call.status, call.answer = refusal
+            return self._json(*refusal)
+        with self.lock:
+            if control:
+                template, status, answer = self._control(request.method, request.path)
+            else:
+                template, status, answer = self._route(
+                    request.method, request.path[len(prefix) :] or "/", call
+                )
+            call.status, call.answer = status, answer
+            if template is not None:
+                for problem in schema_errors(template, request.method, status, answer):
+                    self.problems.append(f"{request.method} {request.path} {status}: {problem}")
+        return self._json(status, answer)
 
+    async def _record(self, request: web.Request) -> Call:
+        """The call as the example made it, kept in `calls` before it is answered."""
         raw = await request.read()
         body: Any = json.loads(raw) if raw else None
         call = Call(
@@ -383,14 +432,7 @@ class MockBrokersocket:
                 self.start_positions = copy.deepcopy(self.broker.positions)
                 self.start_account = copy.deepcopy(self.broker.account)
             self.calls.append(call)
-            template, status, answer = self._route(
-                request.method, request.path[len(prefix) :] or "/", call
-            )
-            call.status, call.answer = status, answer
-            if template is not None:
-                for problem in schema_errors(template, request.method, status, answer):
-                    self.problems.append(f"{request.method} {request.path} {status}: {problem}")
-        return self._json(status, answer)
+        return call
 
     def _unsupported(self, request: web.Request) -> web.Response:
         self.problems.append(f"the mock doesn't answer {request.method} {request.path}")
@@ -399,6 +441,15 @@ class MockBrokersocket:
     @staticmethod
     def _json(status: int, body: Any) -> web.Response:
         return web.json_response(body, status=status)
+
+    def _control(self, method: str, path: str) -> tuple[str | None, int, Any]:
+        """The workspace's copiers and webhooks: the lists only, which is all the mock answers."""
+        if method != "GET":
+            self.problems.append(f"the mock doesn't answer {method} {path}")
+            return None, 501, {"error": "mock_unsupported", "message": "Not in the mock."}
+        if path == "/v1/copiers":
+            return path, 200, {"copiers": copy.deepcopy(self.broker.copiers)}
+        return path, 200, {"webhooks": copy.deepcopy(self.broker.webhooks)}
 
     def _route(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
         parts = path.strip("/").split("/") if path != "/" else []
@@ -562,7 +613,7 @@ class MockBrokersocket:
         if result in ("pending", "pending_forever"):
             result, held = "fill", result
         if result == "reject" and effects is not None:
-            self._reject(request, 10018)
+            self._reject(request, 10018, by_broker=True)
             effects = None
         elif result == "placed" and effects is not None:
             effects = self._placed_without_deal(request)
@@ -589,7 +640,9 @@ class MockBrokersocket:
         sent = request["sent"]
         request["state"] = "placed"
         request["message"] = "The request was placed."
-        result.update(retcode=10008, retcode_name=RETCODES[10008], deal=0, volume=0, price=0)
+        result.update(
+            retcode=10008, retcode_name=RETCODES[10008], deal=0, position=0, volume=0, price=0
+        )
         order = {
             "comment": sent["comment"],
             "magic": sent["magic"],
@@ -643,6 +696,26 @@ class MockBrokersocket:
     def _mt4(self) -> bool:
         return self.broker.account["platform"] == "mt4"
 
+    @property
+    def _ctrader(self) -> bool:
+        return self.broker.account["platform"] == "ctrader"
+
+    def _filling_refusal(self, body: Json) -> tuple[int, Json] | None:
+        """What the API refuses about a market order's or a close's type_filling before anything
+        is recorded: MT5 needs one, and cTrader takes only ioc (its default)."""
+        if self._ctrader and body.get("type_filling", "ioc") != "ioc":
+            return 422, _refusal("not_supported_on_ctrader", CTRADER_FILLING)
+        if not self._mt4 and not self._ctrader and body.get("type_filling") is None:
+            return 422, _refusal("invalid_request", MT5_NEEDS_FILLING)
+        return None
+
+    def _sent(self, body: Json) -> Json:
+        """What was sent, as MqlTradeRequest: a filling mode left out is the platform's default."""
+        sent = empty_sent() | body
+        if self._ctrader and "type_filling" not in body:
+            sent["type_filling"] = "ioc"
+        return sent
+
     def _remainder(self, position: Json, volume: float) -> Json:
         """What a partial close leaves open. MT4 gives it a new ticket; its identifier stays."""
         ticket = self._ticket() if self._mt4 else position["ticket"]
@@ -677,11 +750,21 @@ class MockBrokersocket:
             "volume": volume,
         }
 
-    def _reject(self, request: Json, retcode: int) -> None:
+    def _reject(self, request: Json, retcode: int, *, by_broker: bool = False) -> None:
+        """Rejected: by the broker's trade server, or refused before it was sent (a volume off
+        the symbol's step, say). A cTrader result carries cTrader's error only for the first."""
+        result = self._result(retcode, symbol=request["sent"]["symbol"])
+        message = "The trade server rejected the request."
+        if self._mt4:
+            message = f"MT4 error {result['mt4_error']}: {result['mt4_error_text']}."
+        elif self._ctrader and by_broker:
+            code, text = CTRADER_ERRORS[retcode]
+            result |= {"ctrader_error": code, "ctrader_error_text": text, "comment": text}
+            message = f"cTrader error {code}: {text}."
         request["state"] = "rejected"
         request["error"] = "trade_rejected"
-        request["message"] = "The trade server rejected the request."
-        request["result"] = self._result(retcode, symbol=request["sent"]["symbol"])
+        request["message"] = message
+        request["result"] = result
 
     def _hold(self, request: Json, effects: Json | None) -> None:
         """No answer from the trade server yet: the trade takes effect when it settles."""
@@ -735,12 +818,13 @@ class MockBrokersocket:
 
     def _place(self, call: Call) -> tuple[Json, Json | None] | tuple[int, Json]:
         body: Json = call.body
-        if not self._mt4 and body.get("type_filling") is None:
-            return 422, _refusal("invalid_request", MT5_NEEDS_FILLING)
         if body["type"] not in ("buy", "sell"):
             self.problems.append("the mock only fills market orders")
             return 501, _refusal("mock_unsupported")
-        sent = empty_sent() | body | {"action": "deal"}
+        refusal = self._filling_refusal(body)
+        if refusal is not None:
+            return refusal
+        sent = self._sent(body) | {"action": "deal"}
         request = self._new_request(sent)
         symbol = self.broker.symbols.get(body["symbol"])
         retcode = 10013 if symbol is None else self._check_order(body, symbol)
@@ -755,15 +839,18 @@ class MockBrokersocket:
         bid, ask = self._price(body["symbol"])
         price = ask if body["type"] == "buy" else bid
         order, deal = self._ticket(), self._ticket()
+        # MT5 and MT4 give a position its order's ticket; cTrader's position has its own id,
+        # which the result carries in `position`.
+        ticket = self._ticket() if self._ctrader else order
         time_msc = self.broker.account["server_time"] * 1000
         position = {
             "comment": body.get("comment", ""),
-            "identifier": order,
+            "identifier": ticket,
             "magic": body.get("magic", 0),
             "price_open": price,
             "sl": body.get("sl", 0),
             "symbol": body["symbol"],
-            "ticket": order,
+            "ticket": ticket,
             "time_msc": time_msc,
             "tp": body.get("tp", 0),
             "type": body["type"],
@@ -771,22 +858,25 @@ class MockBrokersocket:
         }
         effects: Json = {
             "add_positions": [position],
-            "add_deals": [_deal(deal, order, order, body, "in", price, time_msc)],
+            "add_deals": [_deal(deal, order, ticket, body, "in", price, time_msc)],
         }
         request["result"] = self._result(
             10009, order=order, deal=deal, volume=body["volume"], price=price, symbol=body["symbol"]
         )
+        if self._ctrader:
+            request["result"]["position"] = ticket
         return request, effects
 
     def _close(self, ticket: int, call: Call) -> tuple[Json, Json | None] | tuple[int, Json]:
         body: Json = call.body
-        if not self._mt4 and body.get("type_filling") is None:
-            return 422, _refusal("invalid_request", MT5_NEEDS_FILLING)
+        refusal = self._filling_refusal(body)
+        if refusal is not None:
+            return refusal
         position = next((p for p in self.broker.positions if p["ticket"] == ticket), None)
         if position is None:
             return 404, _refusal("no_such_position")
         side = "sell" if position["type"] == "buy" else "buy"
-        sent = empty_sent() | body
+        sent = self._sent(body)
         sent |= {"action": "deal", "symbol": position["symbol"], "type": side, "position": ticket}
         request = self._new_request(sent)
         symbol = self.broker.symbols[position["symbol"]]
@@ -811,6 +901,8 @@ class MockBrokersocket:
             price=price,
             symbol=position["symbol"],
         )
+        if self._ctrader:
+            request["result"]["position"] = ticket
         if body["volume"] < position["volume"] - 1e-9:
             rest = self._remainder(position, round(position["volume"] - body["volume"], 8))
             effects["add_positions"].append(rest)
@@ -830,6 +922,8 @@ class MockBrokersocket:
         }
         request = self._new_request(sent)
         request["result"] = self._result(10009, order=ticket, symbol=order["symbol"])
+        if self._ctrader:  # a cTrader cancel answers the order's levels as 0
+            request["result"] |= {"sl": 0, "tp": 0}
         return request, {"remove_orders": [order]}
 
     def _engage(self, call: Call) -> Json:
@@ -904,6 +998,194 @@ def _template_for(method: str, parts: list[str]) -> str:
 
 def _refusal(code: str, message: str | None = None) -> Json:
     return {"error": code, "message": message or f"Refused: {code}."}
+
+
+def _auth_refusal(authorization: str | None) -> tuple[int, Json] | None:
+    """The gateway's 401 for a call without the key or with another one, else None. It reads the
+    key after exactly `Bearer `, trimmed."""
+    given = (authorization or "").removeprefix("Bearer ").strip()
+    if not authorization or not authorization.startswith("Bearer ") or not given:
+        message = "Send your API key as Authorization: Bearer <key>."
+        return 401, _refusal("missing_api_key", message)
+    if given != KEY:
+        return 401, _refusal("invalid_api_key", "The API key is not valid.")
+    return None
+
+
+def copier_account(
+    account: str, login: int, server: str, platform: str, region: str = "london"
+) -> Json:
+    """An account as a copier shows it: its broker login and the host it runs on."""
+    return {
+        "id": account,
+        "login": login,
+        "server": server,
+        "platform": platform,
+        "region": region,
+        "location": {"london": "London", "new-york": "New York"}[region],
+        "host_kind": "shared",
+        "sandbox": False,
+        "sandbox_role": None,
+    }
+
+
+def copier_summaries() -> list[Json]:
+    """The workspace's copiers as GET /v1/copiers lists them, from the docs' example: the mock's
+    account as a Master copying to an MT4 and a cTrader Follower (one of them switched off), and
+    the sandbox copier, which comes last."""
+    sandbox = {
+        "region": "london",
+        "location": "London",
+        "host_kind": "sandbox",
+        "sandbox": True,
+        "server": "Brokersocket-Sandbox",
+        "platform": "mt5",
+    }
+    return [
+        {
+            "id": "cp_01kc3m9qf2v8s5t6x4b0c1d2e7",
+            "name": "Prop 100k to 200k",
+            "status": "active",
+            "kill_switch": False,
+            "kill_switch_at": None,
+            "is_sandbox": False,
+            "revision": 4,
+            "applied": True,
+            "master": copier_account(ACCOUNT, 5058427372, "ExampleBroker-Demo", "mt5"),
+            "followers": [
+                {
+                    "id": "cf_01kc3m9qf3a1b2c3d4e5f6g7h8",
+                    "account": copier_account(
+                        "acc_0195f1e2a3b47c8d9e0f1a2b3c4d7a10", 7130211, "Pepperstone-Edge04", "mt4"
+                    ),
+                    "enabled": True,
+                },
+                {
+                    "id": "cf_01kc3m9qf4b2c3d4e5f6g7h8j9",
+                    "account": copier_account(
+                        "acc_0195f1e2a3b47c8d9e0f1a2b3c4d8b21",
+                        3402117,
+                        "IC Markets-Demo",
+                        "ctrader",
+                        region="new-york",
+                    ),
+                    "enabled": False,
+                },
+            ],
+            "symbols": {"to_check": 0, "unmapped": 1, "confirmed": 9},
+            "last_24h": {"copied": 14, "skipped": 2, "last_copy_ms": 1794067512304},
+            "created_at": 1793894739212,
+        },
+        {
+            "id": "cp_01kc3n2b7x4d9e0f1g2h3j4k5m",
+            "name": "Sandbox copier",
+            "status": "active",
+            "kill_switch": False,
+            "kill_switch_at": None,
+            "is_sandbox": True,
+            "revision": 1,
+            "applied": True,
+            "master": sandbox
+            | {
+                "id": "acc_0195f1e2a3b47c8d9e0f1a2b3c4d9c32",
+                "login": 50000412,
+                "sandbox_role": None,
+            },
+            "followers": [
+                {
+                    "id": "cf_01kc3n2b7y5e0f1g2h3j4k5m6n",
+                    "account": sandbox
+                    | {
+                        "id": "acc_0195f1e2a3b47c8d9e0f1a2b3c4dad43",
+                        "login": 60000412,
+                        "sandbox_role": "copy_follower",
+                    },
+                    "enabled": True,
+                }
+            ],
+            "symbols": {"to_check": 0, "unmapped": 0, "confirmed": 24},
+            "last_24h": {"copied": 0, "skipped": 0, "last_copy_ms": None},
+            "created_at": 1793967900120,
+        },
+    ]
+
+
+def webhook_list() -> list[Json]:
+    """The workspace's webhooks as GET /v1/webhooks lists them (oldest first), from the docs'
+    example: one for every account, healthy, and one for the mock's account that Brokersocket
+    auto-paused after 24 failed deliveries in a row."""
+    return [
+        {
+            "id": "wh_01j7k3m9qf2v8s5t6x4b0c1d2e",
+            "name": "Trade journal sync",
+            "url": "https://example.com/hooks/brokersocket",
+            "events": ["account.disconnected", "alert.refused", "trading.*"],
+            "matches": [
+                "deal.created",
+                "request.settled",
+                "order.closed",
+                "account.disconnected",
+                "alert.refused",
+            ],
+            "accounts": None,
+            "status": "active",
+            "paused_at": None,
+            "secret_hint": "k2Pw",
+            "rotation": None,
+            "health": {
+                "consecutive_failures": 0,
+                "failing_since": None,
+                "last_failure_status": None,
+                "last_failure_error": None,
+            },
+            "stats": {
+                "last_delivery_at": 1794067134081,
+                "delivered_24h": 148,
+                "failed_24h": 0,
+                "deliveries_30d": 1932,
+            },
+            "created_by": None,
+            "created_via": "api",
+            "created_at": 1792510021507,
+            "updated_at": 1792510021507,
+        },
+        {
+            "id": "wh_01j8m2n4p6q8r0s2t4v6w8x0y2",
+            "name": "Ops alerts",
+            "url": "https://ops.example.com/brokersocket",
+            "events": ["account_health.*"],
+            "matches": [
+                "account.disconnected",
+                "account.reconnected",
+                "account.status",
+                "kill_switch.engaged",
+                "kill_switch.lifted",
+                "billing_hold.on",
+                "billing_hold.off",
+            ],
+            "accounts": [ACCOUNT],
+            "status": "auto_paused",
+            "paused_at": 1794041215400,
+            "secret_hint": "Q7vd",
+            "rotation": None,
+            "health": {
+                "consecutive_failures": 24,  # auto-paused after 24 in a row
+                "failing_since": 1794020815400,
+                "last_failure_status": 502,
+                "last_failure_error": None,
+            },
+            "stats": {
+                "last_delivery_at": 1794041215400,
+                "delivered_24h": 0,
+                "failed_24h": 24,
+                "deliveries_30d": 41,
+            },
+            "created_by": "Sam Lee",
+            "created_via": "dashboard",
+            "created_at": 1792768800114,
+            "updated_at": 1794041215400,
+        },
+    ]
 
 
 def _volume_ok(volume: float, symbol: Json) -> bool:
