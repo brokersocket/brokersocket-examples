@@ -105,6 +105,30 @@ def test_trades_mt4_and_ctrader_accounts_by_their_own_rules(
     assert mock.broker.positions == []
 
 
+def test_on_ctrader_a_fill_without_its_position_closes_nothing(
+    mock: MockBrokersocket, quickstart: Callable[..., Run], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A cTrader position's id isn't its order's ticket, so the order's ticket can't stand in.
+    mock.broker.use_platform("ctrader")
+    place = MockBrokersocket._place
+
+    def place_without_position(self: MockBrokersocket, call: Any) -> Any:
+        request, effects = answer = place(self, call)
+        assert isinstance(request, dict), answer  # filled, not refused
+        request["result"]["position"] = 0
+        return request, effects
+
+    monkeypatch.setattr(MockBrokersocket, "_place", place_without_position)
+
+    result = quickstart()
+
+    assert result.code != 0
+    assert "Check the account's open positions" in result.stderr
+    check_trades(mock, MAGIC)
+    assert len(mock.trades()) == 1  # the buy; no close
+    assert len(mock.broker.positions) == 1
+
+
 def test_on_mt5_a_symbol_with_no_filling_modes_still_stops_it(
     mock: MockBrokersocket, quickstart: Callable[..., Run]
 ) -> None:

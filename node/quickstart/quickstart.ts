@@ -235,8 +235,13 @@ switch (order.kind) {
     }
     console.log(`Filled: deal ${order.result.deal}, ${order.result.volume} at ${order.result.price}`);
 
-    // The position this order opened, whose identifier is the result's `position` (on MT5 and MT4 also the
-    // order's ticket; a cTrader position has an id of its own).
+    // The position this order opened, whose identifier is the result's `position`. On MT5 and MT4 it is also
+    // the order's ticket. A cTrader position has an id of its own, so there the order's ticket never stands in for it.
+    if (!order.result.position && account.platform === "ctrader") {
+      stop(
+        `Filled, but the result names no position (order ${order.result.order}). Check the account's open positions for magic ${MAGIC} and close it there.`,
+      );
+    }
     const opened = order.result.position || order.result.order;
     const mine = (await acct.positions.list()).filter((p) => p.identifier === opened && p.magic === MAGIC);
     if (mine.length === 0) console.log("Its position is already closed.");
