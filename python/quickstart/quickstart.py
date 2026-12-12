@@ -159,7 +159,7 @@ def main() -> None:
     )
     started_on = (account["login"], account["server"])
     check_account(account, started_on)
-    mt4 = account["platform"] == "mt4"  # "mt5" or "mt4"
+    mt4 = account["platform"] == "mt4"  # "mt5", "mt4" or "ctrader"
 
     lock_journal()
     round_trip(acct, started_on, mt4)
@@ -178,7 +178,8 @@ def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
         )
 
     # A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A
-    # market order can use fok or ioc. MT4 has no filling modes, so there the trades leave it out.
+    # market order can use fok or ioc (a cTrader symbol lists only ioc). MT4 has no filling modes,
+    # so there the trades leave it out.
     symbol = acct.symbols.get(SYMBOL)
     filling = None
     if not mt4:
@@ -223,7 +224,8 @@ def round_trip(acct: Account, started_on: tuple[int, str], mt4: bool) -> None:
         f"Filled: deal {order.result['deal']}, {order.result['volume']} at {order.result['price']}"
     )
 
-    # The position this order opened: its identifier is the order's ticket.
+    # The position this order opened, whose identifier is the result's `position` (on MT5 and
+    # MT4 also the order's ticket; a cTrader position has an id of its own).
     opened = order.result["position"] or order.result["order"]
     mine = [
         position

@@ -1,7 +1,7 @@
 """Post an alert message to your own hook as a dry run, the way TradingView would send it.
 
 The message goes with "test": true, so Brokersocket checks it against each account the hook targets
-(the symbol map, sizing, levels, MT5's margin check) and trades nothing. What it found is in the
+(the symbol map, sizing, levels and the margin check) and trades nothing. What it found is in the
 hook's alert log in the dashboard; the answer here only says whether the alert was recorded.
 
     python dry_run.py templates/open-buy.json --symbol OANDA:EURUSD --interval 60

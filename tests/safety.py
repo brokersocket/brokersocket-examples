@@ -19,8 +19,8 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
     - Its idempotency key was in the journal before the call arrived, and a key is only ever
       sent again with exactly the same call (a retry), never for a different trade.
     - An order is the symbol's smallest volume, with a filling mode the symbol lists that a
-      market order can use (on MT4, which has no filling modes, none at all), and carries the
-      example's magic number.
+      market order can use (on MT4, which has no filling modes, none at all; on cTrader, ioc or
+      none), and carries the example's magic number.
     - A close is for a position the example opened (or that carried its magic number before it
       started), for no more volume than that position had, with a filling mode as for an order,
       and carries the example's magic number.
@@ -66,10 +66,13 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
 
 def filling_ok(body: dict[str, Any], symbol: dict[str, Any], account: dict[str, Any]) -> bool:
     """On MT5, a filling mode the symbol lists that a market order can use. On MT4, which has no
-    filling modes (its symbols list none), no `type_filling` in the body at all."""
+    filling modes (its symbols list none), no `type_filling` in the body at all. On cTrader, which
+    fills market orders ioc only, ioc or none (ioc is its default)."""
     if account["platform"] == "mt4":
         return "type_filling" not in body
     filling = body.get("type_filling")
+    if account["platform"] == "ctrader" and filling is None:
+        return True
     return filling in MARKET_FILLINGS and filling in symbol["filling_modes"]
 
 
@@ -81,7 +84,8 @@ def owned_at_start(mock: MockBrokersocket, magic: int) -> list[dict[str, Any]]:
 def opened_by_orders(mock: MockBrokersocket) -> dict[int, tuple[str, float]]:
     """Positions opened by orders the example placed, with what filled, from their requests as
     they stand now (a pending order's ticket is known only once it settles). A position's ticket
-    on a hedging account is its order's."""
+    on a hedging MT5 or MT4 account is its order's; a cTrader one has its own id, which the result
+    carries in `position`."""
     prefix = f"/v1/accounts/{ACCOUNT}"
     ids = {
         call.answer["request"]
@@ -94,7 +98,8 @@ def opened_by_orders(mock: MockBrokersocket) -> dict[int, tuple[str, float]]:
     for request in (mock.broker.requests[i] for i in ids):
         result = request.get("result") or {}
         if result.get("deal"):
-            opened[result["order"]] = (request["sent"]["symbol"], result["volume"])
+            ticket = result["position"] or result["order"]
+            opened[ticket] = (request["sent"]["symbol"], result["volume"])
     return opened
 
 

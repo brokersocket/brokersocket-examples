@@ -10,11 +10,12 @@ from typing import Any
 import httpx
 import pytest
 from conftest import Run, Running
-from mock_brokersocket import ACCOUNT, KEY, MockBrokersocket, symbol_spec
+from mock_brokersocket import ACCOUNT, KEY, PLATFORM_FILLING_MODES, MockBrokersocket, symbol_spec
 from safety import check_trades
 
 MAGIC = 4021
 EXAMPLES = ["python/quickstart/quickstart.py", "node/quickstart/quickstart.ts"]
+PLATFORMS = list(PLATFORM_FILLING_MODES)
 
 Runner = Callable[..., Run]
 
@@ -81,11 +82,14 @@ def test_stops_when_the_symbol_allows_no_market_filling(
     assert mock.trades() == []
 
 
-def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
-    mock: MockBrokersocket, quickstart: Callable[..., Run]
+@pytest.mark.parametrize(
+    ("platform", "filling"),
+    [("mt4", None), ("ctrader", "ioc")],  # MT4 has no filling modes; cTrader fills ioc only
+)
+def test_trades_mt4_and_ctrader_accounts_by_their_own_rules(
+    mock: MockBrokersocket, quickstart: Callable[..., Run], platform: str, filling: str | None
 ) -> None:
-    mock.broker.account["platform"] = "mt4"
-    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[])
+    mock.broker.use_platform(platform)
 
     result = quickstart()
 
@@ -94,9 +98,10 @@ def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
     assert "Closed position" in result.stdout
     check_trades(mock, MAGIC)
     place, close = mock.trades()
-    assert "type_filling" not in place.body
-    assert "type_filling" not in close.body
-    assert place.answer["result"]["mt4_error"] == 0
+    assert place.body.get("type_filling") == close.body.get("type_filling") == filling
+    # A cTrader position has its own id, not its order's ticket: the close is for that id.
+    [opened] = [d["position"] for d in mock.broker.deals if d["entry"] == "in"]
+    assert close.path.endswith(f"/positions/{opened}/close")
     assert mock.broker.positions == []
 
 
@@ -130,9 +135,11 @@ def test_waits_for_a_pending_order_then_closes_it(
     assert mock.calls.index(lookups[-1]) < mock.calls.index(mock.trades()[1])
 
 
+@pytest.mark.parametrize("platform", PLATFORMS)
 def test_a_rejected_order_closes_nothing(
-    mock: MockBrokersocket, quickstart: Callable[..., Run]
+    mock: MockBrokersocket, quickstart: Callable[..., Run], platform: str
 ) -> None:
+    mock.broker.use_platform(platform)
     mock.broker.plan = ["reject"]
 
     result = quickstart()
@@ -140,7 +147,8 @@ def test_a_rejected_order_closes_nothing(
     assert result.code == 0, result.output
     assert "TRADE_RETCODE_MARKET_CLOSED" in result.stdout
     check_trades(mock, MAGIC)
-    assert len(mock.trades()) == 1
+    [place] = mock.trades()
+    assert place.answer["message"] in result.stdout  # MT4's or cTrader's own error, on those
 
 
 def test_a_lost_answer_keeps_the_key_and_blocks_the_next_run(
@@ -205,10 +213,12 @@ def test_finds_an_order_whose_answer_was_lost_with_the_same_key(
     assert mock.broker.positions == []
 
 
+@pytest.mark.parametrize("platform", PLATFORMS)
 def test_closes_what_a_partial_fill_opened(
-    mock: MockBrokersocket, quickstart: Callable[..., Run]
+    mock: MockBrokersocket, quickstart: Callable[..., Run], platform: str
 ) -> None:
     mock.broker.symbols["EURUSD"] = symbol_spec(volume_min=0.02, volume_step=0.01)
+    mock.broker.use_platform(platform)
     mock.broker.plan = ["partial"]
 
     result = quickstart()
@@ -220,10 +230,13 @@ def test_closes_what_a_partial_fill_opened(
     assert mock.broker.positions == []
 
 
+@pytest.mark.parametrize("platform", ["mt5", "ctrader"])
 def test_says_so_when_a_close_only_partly_fills(
-    mock: MockBrokersocket, quickstart: Callable[..., Run]
+    mock: MockBrokersocket, quickstart: Callable[..., Run], platform: str
 ) -> None:
+    # What is left keeps its ticket on MT5 and cTrader (MT4's case is below).
     mock.broker.symbols["EURUSD"] = symbol_spec(volume_min=0.02, volume_step=0.01)
+    mock.broker.use_platform(platform)
     mock.broker.plan = ["fill", "partial"]
 
     result = quickstart()
@@ -231,14 +244,17 @@ def test_says_so_when_a_close_only_partly_fills(
     assert result.code != 0
     assert "only partly closed: 0.01 left" in result.stderr
     check_trades(mock, MAGIC)
+    _, close = mock.trades()
+    [left] = mock.broker.positions
+    assert close.path.endswith(f"/positions/{left['ticket']}/close")
 
 
 def test_says_so_when_a_close_only_partly_fills_on_mt4(
     mock: MockBrokersocket, quickstart: Callable[..., Run]
 ) -> None:
     # MT4 gives what is left of a partly closed position a new ticket.
-    mock.broker.account["platform"] = "mt4"
-    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[], volume_min=0.02)
+    mock.broker.symbols["EURUSD"] = symbol_spec(volume_min=0.02)
+    mock.broker.use_platform("mt4")
     mock.broker.plan = ["fill", "partial"]
 
     result = quickstart()

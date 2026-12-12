@@ -2,7 +2,7 @@
 
 Message templates for a Brokersocket hook, and a script that posts one to your own hook as a **dry run**.
 
-A hook is a webhook URL that trades: you create it in the dashboard, point it at your accounts, and paste its URL and a message into a TradingView alert. Hooks trade MT5 accounts only for now: MT4 accounts are not supported by hooks yet. See [TradingView alerts](https://docs.brokersocket.com/tradingview), [alert messages](https://docs.brokersocket.com/tradingview-messages) and [alert outcomes](https://docs.brokersocket.com/tradingview-outcomes).
+A hook is a webhook URL that trades: you create it in the dashboard, point it at your MT5, MT4 or cTrader accounts, and paste its URL and a message into a TradingView alert. See [TradingView alerts](https://docs.brokersocket.com/tradingview), [alert messages](https://docs.brokersocket.com/tradingview-messages) and [alert outcomes](https://docs.brokersocket.com/tradingview-outcomes).
 
 ## The templates
 
@@ -12,7 +12,7 @@ Paste one into the **Message** box of a TradingView alert. TradingView fills in 
 | --- | --- |
 | [`open-buy.json`](templates/open-buy.json) | An indicator's `alertcondition()`: buy, sized to risk 1% of the account at a 25 pip stop loss |
 | [`close-buy.json`](templates/close-buy.json) | The matching exit: closes the buys this template's lane holds |
-| [`open-buy-limit.json`](templates/open-buy-limit.json) | A buy limit 15 pips below the price, for the day, at a fixed 0.01 lots |
+| [`open-buy-limit.json`](templates/open-buy-limit.json) | A buy limit 15 pips below the price, for the day, at a fixed 0.01 lots. MT5 only as it is: MT4 and cTrader have no `day` expiry, so change `expires` to `gtc` for them |
 | [`strategy.json`](templates/strategy.json) | A strategy's order fills: strategy mode, which brings the account's position to the strategy's |
 | [`strategy-every-tick.json`](templates/strategy-every-tick.json) | The same, for a strategy that can fill more than once in a bar (see below) |
 | [`close-all.json`](templates/close-all.json) | Cancels the pending orders and closes the positions of every lane tagged `ema` |
@@ -31,7 +31,7 @@ See [ids, duplicates and order](https://docs.brokersocket.com/tradingview-messag
 
 ## The dry run
 
-`dry_run.py` fills in the placeholders with sample values, adds `"test": true`, and posts the message to your hook, as TradingView would. With `"test": true`, Brokersocket checks the message against each account the hook targets as it is now (the symbol map, sizing, levels, MT5's margin check) and **trades nothing**. The answer only says whether the alert was recorded; what the dry run found is in the hook's alert log in the dashboard.
+`dry_run.py` fills in the placeholders with sample values, adds `"test": true`, and posts the message to your hook, as TradingView would. With `"test": true`, Brokersocket checks the message against each account the hook targets as it is now (the symbol map, sizing, levels, and the margin check; on MT4, the account's free margin) and **trades nothing**. The answer only says whether the alert was recorded; what the dry run found is in the hook's alert log in the dashboard.
 
 The hook's URL is its credential: anyone who has it can send alerts to your accounts. Keep it in `.env` (it's in `.gitignore`), and the script never prints its secret.
 

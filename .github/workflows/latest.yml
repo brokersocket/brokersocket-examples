@@ -2,7 +2,8 @@ name: Latest SDKs
 
 # Every day, and on demand: install the newest published brokersocket packages into every example and
 # run them against the mock, checked against the newest published API document. Opens an issue
-# when they break, so the examples never rot quietly.
+# when they break, so the examples never rot quietly, and another when the published document no
+# longer matches tests/openapi.json, so the snapshot (and the mock) are brought up to date.
 
 on:
   schedule:
@@ -43,7 +44,15 @@ jobs:
           node_version=$(node -p "require('./node/quickstart/node_modules/brokersocket/package.json').version")
           echo "versions=brokersocket $python_version (PyPI), brokersocket $node_version (npm)" >> "$GITHUB_OUTPUT"
       - name: The published API document, for the mock to check its answers against
-        run: uv run python tests/snapshot_openapi.py
+        id: snapshot
+        run: |
+          uv run python tests/snapshot_openapi.py
+          if git diff --quiet -- tests/openapi.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat -- tests/openapi.json
+          fi
       - name: Run the examples against the mock
         run: uv run pytest
       - name: Open an issue
@@ -56,4 +65,14 @@ jobs:
           title="The examples fail on the latest SDKs"
           if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then
             gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "The scheduled run against the mock failed with ${VERSIONS:-the latest packages}. See $RUN_URL."
+          fi
+      - name: Open an issue when the published API document changed
+        if: ${{ !cancelled() && steps.snapshot.outputs.changed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="The published API document changed"
+          if [ -z "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[].number')" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "docs.brokersocket.com/openapi.json no longer matches tests/openapi.json. Run \`uv run python tests/snapshot_openapi.py\`, model what changed in tests/mock_brokersocket.py, and commit both. See $RUN_URL."
           fi

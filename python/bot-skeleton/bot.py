@@ -172,7 +172,8 @@ class Bot:
         account = self.check_account()
         self.identity = (account["login"], account["server"])
         symbol = acct.symbols.get(SYMBOL)
-        # None on MT4, which has no filling modes: the trades then leave type_filling out.
+        # None on MT4, which has no filling modes: the trades then leave type_filling out. A
+        # cTrader symbol lists only ioc.
         self.filling: Literal["fok", "ioc"] | None = None
         if account["platform"] != "mt4":
             self.filling = market_filling(symbol["filling_modes"])

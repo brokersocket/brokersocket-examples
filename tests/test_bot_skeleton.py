@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 import pytest
 from conftest import Run, Running
-from mock_brokersocket import ACCOUNT, KEY, MockBrokersocket, symbol_spec
+from mock_brokersocket import ACCOUNT, KEY, PLATFORM_FILLING_MODES, MockBrokersocket
 from safety import check_trades
 
 EXAMPLE = "python/bot-skeleton/bot.py"
@@ -55,11 +55,14 @@ def test_buys_on_the_signal_and_closes_only_its_own_position(
     assert "Left as they are: 0 of the bot's positions" in result.stdout
 
 
-def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
-    mock: MockBrokersocket, run: Callable[..., Run]
+@pytest.mark.parametrize(
+    ("platform", "filling"),
+    [("mt4", None), ("ctrader", "ioc")],  # MT4 has no filling modes; cTrader fills ioc only
+)
+def test_trades_mt4_and_ctrader_accounts_by_their_own_rules(
+    mock: MockBrokersocket, run: Callable[..., Run], platform: str, filling: str | None
 ) -> None:
-    mock.broker.account["platform"] = "mt4"
-    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[])
+    mock.broker.use_platform(platform)
     mock.broker.prices["EURUSD"] = UP_THEN_DOWN
 
     result = run(EXAMPLE, *FAST, "--steps", str(len(UP_THEN_DOWN)))
@@ -67,8 +70,7 @@ def test_trades_an_mt4_account_whose_symbols_list_no_filling_modes(
     assert result.code == 0, result.output
     check_trades(mock, MAGIC)
     place, close = mock.trades()
-    assert "type_filling" not in place.body
-    assert "type_filling" not in close.body
+    assert place.body.get("type_filling") == close.body.get("type_filling") == filling
     assert mock.broker.positions == []
 
 
@@ -86,9 +88,11 @@ def test_takes_up_its_own_position_from_an_earlier_run(
     assert close.path.endswith("/positions/7002/close")
 
 
+@pytest.mark.parametrize("platform", list(PLATFORM_FILLING_MODES))
 def test_the_kill_switch_on_exit_is_only_engaged_when_asked(
-    mock: MockBrokersocket, run: Callable[..., Run]
+    mock: MockBrokersocket, run: Callable[..., Run], platform: str
 ) -> None:
+    mock.broker.use_platform(platform)
     mock.broker.prices["EURUSD"] = UP_THEN_DOWN[:7]
 
     result = run(EXAMPLE, *FAST, "--steps", "7", "--kill-switch-on-exit")
