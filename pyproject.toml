@@ -10,13 +10,13 @@ dev = [
   "aiohttp==3.14.5",
   "jsonschema==4.26.0",
   "pytest==9.2.0",
-  "ruff==0.17.4",
+  "ruff==0.17.6",
   "pyright==1.1.414",
   # The examples' own dependencies, so pyright can check them from here.
   "brokersocket==0.3.0",
   "pandas==2.3.3",
   "pandas-stubs==2.3.3.260113",
-  "httpx==0.28.1",
+  "httpx==0.29.0",
 ]
 
 [tool.uv]
