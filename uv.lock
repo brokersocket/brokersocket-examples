@@ -243,14 +243,14 @@ wheels = [
 
 [[package]]
 name = "brokersocket"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/69/71/3138b0b338225623b015b6de6c832aed4dada1c2cab144a51990b761f75c/brokersocket-0.2.0.tar.gz", hash = "sha256:7c4210e968e75269357f58bf5eedd7f63050170cb06ed65889d7fd668d2953e0", size = 107413, upload-time = "2026-12-08T20:17:16.983Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4e/26/afa6c52acd95fa840682d6bdf462a40e0d5218cdf6135a217705834e1576/brokersocket-0.3.0.tar.gz", hash = "sha256:2c7c03e52323483f7fb86e84566464a4f2803a41c5a925f0fbedd52dfa0c101e", size = 208124, upload-time = "2026-12-12T11:28:00.462Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/01/ca/71578d41c184c84d8698751ed74c3a1ad8a2d526f08e290772eddc320a6c/brokersocket-0.2.0-py3-none-any.whl", hash = "sha256:0f607d94b82d9d9804d461d0bf69655c7ea5cf404c0a383009fbce94c66b1ffa", size = 43336, upload-time = "2026-12-08T20:17:15.487Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/57/91e58f98fb80b52bab44c26d24291f09301d84dc8ad2173a05d980637de5/brokersocket-0.3.0-py3-none-any.whl", hash = "sha256:eb141a2df7366ae7c4c461f28b22c2ae1a054b6f300562e9d937a181829a0901", size = 61609, upload-time = "2026-12-12T11:27:59.216Z" },
 ]
 
 [[package]]
@@ -276,7 +276,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "aiohttp", specifier = "==3.14.5" },
-    { name = "brokersocket", specifier = "==0.2.0" },
+    { name = "brokersocket", specifier = "==0.3.0" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "pandas", specifier = "==2.3.3" },
