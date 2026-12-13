@@ -1,5 +1,7 @@
 # Brokersocket examples
 
+[Website](https://brokersocket.com) · [Try the API](https://brokersocket.com/metatrader-rest-api) · [Documentation](https://docs.brokersocket.com/quickstart) · [Free sandbox](https://app.brokersocket.com/register)
+
 Small projects that run as they are, using the [Python](https://github.com/brokersocket/brokersocket-python) and [TypeScript](https://github.com/brokersocket/brokersocket-node) clients for the Brokersocket API: REST access to MetaTrader 5, MetaTrader 4 and cTrader accounts hosted by Brokersocket, the workspace's Trade copiers and webhooks, and TradingView alerts posted to a hook.
 
 **Use a demo account.** The examples that trade refuse to run unless the account's trade mode is `demo` and it is a hedging account. They are written to be copied into your own code, so they show the parts that keep a real account safe too.
