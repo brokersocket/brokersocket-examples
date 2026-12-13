@@ -52,9 +52,13 @@ def test_buys_the_minimum_and_closes_only_its_own_position(
     assert "Closed position" in result.stdout
     check_trades(mock, MAGIC)
     place, close = mock.trades()
-    assert place.body["type_filling"] == "ioc"
+    # On MT5 both leave the filling mode out: the API picks the symbol's, and says which.
+    assert "type_filling" not in place.body and "type_filling" not in close.body
+    assert place.answer["sent"]["type_filling"] == close.answer["sent"]["type_filling"] == "ioc"
+    assert result.stdout.count("(filling ioc)") == 2
     assert close.path.endswith(f"/positions/{place.answer['result']['order']}/close")
     assert mock.broker.positions == [someone_elses]
+    assert "Realised: profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
 
 
 @pytest.mark.parametrize("trade_mode", ["real", "contest", None])
@@ -70,16 +74,56 @@ def test_refuses_any_account_that_isnt_demo(
     assert mock.trades() == []
 
 
-def test_stops_when_the_symbol_allows_no_market_filling(
-    mock: MockBrokersocket, quickstart: Callable[..., Run]
+@pytest.mark.parametrize("filling_modes", [["boc"], []])
+def test_on_mt5_a_symbol_with_no_filling_mode_to_pick_is_refused_and_nothing_sent(
+    mock: MockBrokersocket, quickstart: Callable[..., Run], filling_modes: list[str]
 ) -> None:
-    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=["boc"])
+    # Market execution allowing neither fok nor ioc: the API has no mode to pick for the order.
+    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=filling_modes)
 
     result = quickstart()
 
     assert result.code != 0
-    assert "neither fok nor ioc" in result.stderr
-    assert mock.trades() == []
+    assert "filling_unavailable" in result.stderr
+    check_trades(mock, MAGIC)
+    [place] = mock.trades()
+    assert place.status == 422 and "type_filling" not in place.body
+    assert mock.broker.requests == {} and mock.broker.positions == []
+
+
+@pytest.mark.parametrize(
+    ("realised", "says"),
+    [
+        ("pending", "Realised: pending, the broker hasn't reported all of its deals yet"),
+        ("unknown", "Realised: unknown, its deals can't be told apart yet"),
+    ],
+)
+def test_says_when_what_a_close_realised_isnt_known_yet(
+    mock: MockBrokersocket, quickstart: Callable[..., Run], realised: str, says: str
+) -> None:
+    mock.broker.realised = realised
+
+    result = quickstart()
+
+    assert result.code == 0, result.output
+    check_trades(mock, MAGIC)
+    _, close = mock.trades()
+    assert f"{says}. Look up {close.answer['request']} later" in result.stdout
+    assert "Realised: profit" not in result.stdout  # no amounts, and never 0 in their place
+
+
+def test_a_close_that_waited_shows_what_it_realised_once_settled(
+    mock: MockBrokersocket, quickstart: Callable[..., Run]
+) -> None:
+    mock.broker.plan = ["fill", "pending"]  # the close has no answer at first
+
+    result = quickstart()
+
+    assert result.code == 0, result.output
+    check_trades(mock, MAGIC)
+    _, close = mock.trades()
+    assert close.answer["realised"] == {"status": "pending", "deals": []}
+    assert "Realised: profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -127,18 +171,6 @@ def test_on_ctrader_a_fill_without_its_position_closes_nothing(
     check_trades(mock, MAGIC)
     assert len(mock.trades()) == 1  # the buy; no close
     assert len(mock.broker.positions) == 1
-
-
-def test_on_mt5_a_symbol_with_no_filling_modes_still_stops_it(
-    mock: MockBrokersocket, quickstart: Callable[..., Run]
-) -> None:
-    mock.broker.symbols["EURUSD"] = symbol_spec(filling_modes=[])
-
-    result = quickstart()
-
-    assert result.code != 0
-    assert "neither fok nor ioc" in result.stderr
-    assert mock.trades() == []
 
 
 def test_waits_for_a_pending_order_then_closes_it(
@@ -209,6 +241,7 @@ def test_sends_a_price_where_the_symbol_executes_on_request(
     place, close = mock.trades()
     assert place.body["price"] == 1.08412 and place.body["deviation"] > 0
     assert close.body["price"] == 1.0845
+    assert place.answer["sent"]["type_filling"] == close.answer["sent"]["type_filling"] == "fok"
 
 
 def test_refuses_a_netting_account(mock: MockBrokersocket, quickstart: Callable[..., Run]) -> None:

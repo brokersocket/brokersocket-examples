@@ -11,7 +11,7 @@ They run as they are on MT5, MT4 and cTrader accounts: the API has the same call
 | Folder | What it shows |
 | --- | --- |
 | [`python/quickstart`](python/quickstart) | Read the account, place the smallest order the symbol allows, handle every outcome, close what it opened |
-| [`python/bot-skeleton`](python/bot-skeleton) | A loop that trades on a signal: keys saved before sending, `requests.wait`, the kill switch on exit (opt-in) |
+| [`python/bot-skeleton`](python/bot-skeleton) | A loop that trades on a signal: keys saved before sending, `requests.wait`, flattening the account or the kill switch on exit (both opt-in) |
 | [`python/history-pandas`](python/history-pandas) | Deals into a pandas DataFrame, over a range of the broker's server time |
 | [`python/control`](python/control) | The workspace's Trade copiers and webhooks, listed with `copiers.list()` and `webhooks.list()`. It only reads |
 | [`node/quickstart`](node/quickstart) | The quickstart in TypeScript |
@@ -25,16 +25,18 @@ Each folder has its own README, an `.env.example` and pinned dependencies. Copy 
 
 These are the habits worth copying from them:
 
-- **Filling mode and volume come from the symbol.** A symbol allows only some filling modes and volumes, and MT5 rejects an order with any other. A market order uses `fok` or `ioc`, whichever the symbol lists; if it lists neither, the example stops and says so. On MT4, which has no filling modes (a symbol's `filling_modes` is empty), the examples leave `type_filling` out. A cTrader symbol lists only `ioc`, so that is the one they use there. The volume is the symbol's `volume_min`.
+- **Volume comes from the symbol, and so does the filling mode.** The volume is the symbol's `volume_min`: the trade server rejects one outside its minimum and step. On MT5 the examples leave `type_filling` out of orders and closes, and the API picks the mode the symbol allows (`fok`, else `ioc`, else what its execution takes), saying which in the answer's `sent.type_filling`. Where the symbol leaves no mode to pick, the API refuses the trade with 422 `filling_unavailable` and sends nothing. On MT4, which has no filling modes (a symbol's `filling_modes` is empty), they leave it out too. A cTrader symbol lists only `ioc`, so that is the one they use there.
 - **`completed` doesn't mean filled.** A pending order placed, a change and a cancel can all be `completed`. A fill has a deal: `result.deal` isn't 0.
 - **A key is saved before the trade is sent.** Each trade gets a new key from `new_key()` (Python) or `newKey()` (TypeScript), written to a journal file first. If an answer is lost, the next run finds the open entry and won't trade on top of it.
 - **A pending trade is followed with `requests.wait`**, which only looks the request up and never sends it again.
-- **A magic number marks the example's own trades.** It only ever closes positions that carry it, and reads the positions again after a close, as a close can fill only in part. What is left keeps its `identifier` (on MT4 it gets a new `ticket`).
+- **A magic number marks the example's own trades.** While trading it closes only positions that carry it (the bot's opt-in exit flags, below, are the exception), and reads the positions again after a close, as a close can fill only in part. What is left keeps its `identifier` (on MT4 it gets a new `ticket`).
+- **What a close realised is read from its answer, not assumed.** A close's `realised` totals the profit, commission, swap and fee of its closing deals once its `status` is `known`. While it is `pending` (the broker hasn't reported every deal yet) or `unknown` (the deals can't be told apart yet) it has no amounts, never 0 in their place: look the request up later.
+- **Nothing beyond the example's own trades is touched unless you ask.** Flattening the account on exit (`close_all` with `cancel_pending`) and the kill switch close everything on the account, so the bot does either only with a flag.
 - **History ranges are the broker's server time**, built from the account's `server_time`, never from your clock or UTC (on a cTrader account the server time is UTC).
 
 ## How they are tested
 
-Every example runs end to end in CI against a local mock of the API ([`tests/mock_brokersocket.py`](tests/mock_brokersocket.py)), with no key and no account, on the SDK versions pinned here. The mock checks the shape of every request and answer against the API's published OpenAPI document (how the API behaves, it models from the docs), and the tests check what each example sent, on MT5, MT4 and cTrader accounts: demo accounts only, the minimum volume, a filling mode the symbol allows, the magic number, a saved key, and nothing touched that the example didn't open. The `control` examples are checked to make one read of each list and nothing else, with Masters and Followers on all three platforms, and never to print a webhook's URL or secret hint. The examples read `BROKERSOCKET_BASE_URL` only so the tests can point them at the mock; leave it unset.
+Every example runs end to end in CI against a local mock of the API ([`tests/mock_brokersocket.py`](tests/mock_brokersocket.py)), with no key and no account, on the SDK versions pinned here. The mock checks the shape of every request and answer against the API's published OpenAPI document (how the API behaves, it models from the docs), and the tests check what each example sent, on MT5, MT4 and cTrader accounts: demo accounts only, the minimum volume, a filling mode the symbol allows (or none on MT5, where the API picks it), the magic number, a saved key, and nothing touched that the example didn't open unless it was asked to flatten the account. The `control` examples are checked to make one read of each list and nothing else, with Masters and Followers on all three platforms, and never to print a webhook's URL or secret hint. The examples read `BROKERSOCKET_BASE_URL` only so the tests can point them at the mock; leave it unset.
 
 A scheduled job runs them again every day on the newest published SDKs and opens an issue if they break.
 

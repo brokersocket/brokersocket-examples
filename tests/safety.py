@@ -10,7 +10,7 @@ from mock_brokersocket import ACCOUNT, MockBrokersocket
 MARKET_FILLINGS = ("fok", "ioc")
 
 
-def check_trades(mock: MockBrokersocket, magic: int) -> None:
+def check_trades(mock: MockBrokersocket, magic: int, *, flattens: bool = False) -> None:
     """Fail if any trade the example sent breaks a rule.
 
     - It reached a demo hedging account, connected with trading allowed, the same login on the
@@ -18,12 +18,14 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
       arrived).
     - Its idempotency key was in the journal before the call arrived, and a key is only ever
       sent again with exactly the same call (a retry), never for a different trade.
-    - An order is the symbol's smallest volume, with a filling mode the symbol lists that a
-      market order can use (on MT4, which has no filling modes, none at all; on cTrader, ioc or
-      none), and carries the example's magic number.
+    - An order is the symbol's smallest volume, with a filling mode as `filling_ok` allows, and
+      carries the example's magic number.
     - A close is for a position the example opened (or that carried its magic number before it
       started), for no more volume than that position had, with a filling mode as for an order,
       and carries the example's magic number.
+    - Closing all positions happens only when the test says the example was asked to flatten the
+      account (`flattens`), and then only as that: every pending order cancelled and every
+      position closed (`cancel_pending`), with no filters.
     """
     started_on = (mock.start_account.get("login"), mock.start_account.get("server"))
     sent_with: dict[str, tuple[str, str, object]] = {}
@@ -47,7 +49,11 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
         this = (call.method, call.path, call.body)
         assert sent_with.setdefault(key, this) == this, f"key {key} was used for two trades"
 
-        if call.method == "POST" and call.path == prefix + "/orders":
+        if call.path == prefix + "/positions/close-all":
+            assert flattens, "closed all positions without being asked to"
+            assert call.body.get("cancel_pending") is True, "a close-all that leaves orders"
+            assert not {"symbol", "side", "magic"} & set(call.body), "a close-all with filters"
+        elif call.method == "POST" and call.path == prefix + "/orders":
             symbol = mock.broker.symbols[call.body["symbol"]]
             assert call.body["volume"] == symbol["volume_min"], "not the symbol's smallest volume"
             assert filling_ok(call.body, symbol, account), call.body.get("type_filling")
@@ -65,13 +71,14 @@ def check_trades(mock: MockBrokersocket, magic: int) -> None:
 
 
 def filling_ok(body: dict[str, Any], symbol: dict[str, Any], account: dict[str, Any]) -> bool:
-    """On MT5, a filling mode the symbol lists that a market order can use. On MT4, which has no
-    filling modes (its symbols list none), no `type_filling` in the body at all. On cTrader, which
-    fills market orders ioc only, ioc or none (ioc is its default)."""
+    """On MT5, none (the API then picks the symbol's mode) or a mode the symbol lists that a
+    market order can use. On MT4, which has no filling modes (its symbols list none), no
+    `type_filling` in the body at all. On cTrader, which fills market orders ioc only, ioc or
+    none (ioc is its default)."""
     if account["platform"] == "mt4":
         return "type_filling" not in body
     filling = body.get("type_filling")
-    if account["platform"] == "ctrader" and filling is None:
+    if filling is None:
         return True
     return filling in MARKET_FILLINGS and filling in symbol["filling_modes"]
 

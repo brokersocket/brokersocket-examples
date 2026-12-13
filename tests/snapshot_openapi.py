@@ -4,12 +4,14 @@ The mock checks requests and answers against it. Only the structure is kept (pat
 descriptions, examples and extensions are left out, as the checks don't use them.
 
     uv run python tests/snapshot_openapi.py
+    uv run python tests/snapshot_openapi.py openapi.json   # from a copy already downloaded
 """
 
 from __future__ import annotations
 
 import json
 import pathlib
+import sys
 from typing import Any
 
 import httpx
@@ -31,11 +33,16 @@ def structure(node: Any, in_properties: bool = False) -> Any:
     return node
 
 
-def main() -> None:
+def published() -> Any:
     answer = httpx.get(URL, headers={"User-Agent": "brokersocket-examples"}, follow_redirects=True)
     answer.raise_for_status()
+    return answer.json()
+
+
+def main() -> None:
+    document = json.loads(pathlib.Path(sys.argv[1]).read_text()) if sys.argv[1:] else published()
     path = pathlib.Path(__file__).parent / "openapi.json"
-    path.write_text(json.dumps(structure(answer.json()), indent=2) + "\n")
+    path.write_text(json.dumps(structure(document), indent=2) + "\n")
     print(f"Wrote {path}")
 
 
