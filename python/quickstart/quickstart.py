@@ -19,7 +19,7 @@ from typing import Any, Literal, NoReturn
 import brokersocket
 from brokersocket import Brokersocket, BrokersocketError, OutcomeUnknown, TradeRequest
 from brokersocket.client import Account
-from brokersocket.types import AccountView
+from brokersocket.types import AccountView, Realised
 
 ACCOUNT = os.environ["BROKERSOCKET_ACCOUNT"]
 SYMBOL = os.environ.get("BROKERSOCKET_SYMBOL", "EURUSD")  # exactly as your broker names it
@@ -32,8 +32,30 @@ MARKET_FILLINGS: tuple[Literal["fok", "ioc"], ...] = ("fok", "ioc")
 
 
 def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
-    """A filling mode an MT5 symbol allows that a market order can use, if there is one."""
+    """A filling mode a symbol allows that a market order can use, if there is one."""
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
+
+
+def realised_text(request_id: str, realised: Realised | None) -> str:
+    """What a close realised: the totals of its closing deals, once the broker has reported them
+    all. Until then there are no amounts (never 0 in their place): look the request up later."""
+    if realised is None:
+        return "Realised: nothing on record. Its deals are in the account's history."
+    if "profit" in realised:  # status "known": every closing deal is known
+        return (
+            f"Realised: profit {realised['profit']}, commission {realised['commission']}, "
+            f"swap {realised['swap']}, fee {realised['fee']} {realised['currency']}"
+        )
+    if realised["status"] == "pending":
+        return (
+            f"Realised: pending, the broker hasn't reported all of its deals yet. "
+            f"Look up {request_id} later for the totals."
+        )
+    # "unknown": its deals can't be told apart until the trade server's answer names its order.
+    return (
+        f"Realised: {realised['status']}, its deals can't be told apart yet. "
+        f"Look up {request_id} later, or read the account's history."
+    )
 
 
 def stop(message: str) -> NoReturn:
@@ -117,7 +139,9 @@ def send(acct: Account, intent: str, call: Callable[[str], TradeRequest]) -> Tra
             f"Its key {key} stays open in {JOURNAL}; check the account before running again."
         )
     except BrokersocketError as error:
-        note({"key": key, "final": True, "refused": str(error)})  # refused: nothing was sent
+        # Refused, so nothing was sent: 422 filling_unavailable, say, when the symbol leaves no
+        # filling mode to pick.
+        note({"key": key, "final": True, "refused": str(error)})
         stop(f"'{intent}' was refused: {error}")
     note({"key": key, "request": request.id, "state": request.state, "final": request.final})
     if request.outstanding:
@@ -166,7 +190,6 @@ def main() -> None:
 
 def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> None:
     """Buy the smallest volume, follow it to an outcome, and close what it opened."""
-    mt4 = platform == "mt4"  # "mt5", "mt4" or "ctrader"
     settle_journal(acct)
     # A position or order from an earlier run (one that crashed, or settled late) comes first.
     leftovers = [p["ticket"] for p in acct.positions.list() if p["magic"] == MAGIC]
@@ -177,12 +200,15 @@ def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> Non
             "Close it in the dashboard, then run again."
         )
 
-    # A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A
-    # market order can use fok or ioc (a cTrader symbol lists only ioc). MT4 has no filling modes,
-    # so there the trades leave it out.
+    # The volume comes from the symbol: the trade server rejects one outside its minimum and step.
+    # On MT5 the trades leave the filling mode out, and the API picks the one the symbol allows
+    # (fok, else ioc, else what its execution takes); `sent["type_filling"]` says which it sent.
+    # Where the symbol leaves none to pick, the API refuses the trade (422 filling_unavailable)
+    # and sends nothing. MT4 has no filling modes, so its trades leave it out too. A cTrader
+    # symbol lists only ioc, and its trades use that.
     symbol = acct.symbols.get(SYMBOL)
     filling = None
-    if not mt4:
+    if platform == "ctrader":  # "mt5", "mt4" or "ctrader"
         filling = market_filling(symbol["filling_modes"])
         if filling is None:
             stop(
@@ -202,7 +228,7 @@ def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> Non
             symbol=SYMBOL,
             type="buy",
             volume=volume,
-            type_filling=filling,  # None (on MT4) is left out of the order
+            type_filling=filling,  # None (on MT5 and MT4) is left out of the order
             price=price,
             deviation=DEVIATION if needs_price else None,
             magic=MAGIC,
@@ -222,6 +248,7 @@ def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> Non
         return
     print(
         f"Filled: deal {order.result['deal']}, {order.result['volume']} at {order.result['price']}"
+        + filled_with(order, platform)
     )
 
     # The position this order opened, whose identifier is the result's `position`. On MT5 and MT4
@@ -265,7 +292,16 @@ def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> Non
         left = [p for p in acct.positions.list() if p["identifier"] == position["identifier"]]
         if left:
             stop(f"Position {position['ticket']} is only partly closed: {left[0]['volume']} left.")
-        print(f"Closed position {position['ticket']}: deal {closed.result['deal']}")
+        print(
+            f"Closed position {position['ticket']}: deal {closed.result['deal']}"
+            + filled_with(closed, platform)
+        )
+        print(realised_text(closed.id, closed.realised))
+
+
+def filled_with(request: TradeRequest, platform: str) -> str:
+    """On MT5, the filling mode the API picked from the symbol for a trade that left it out."""
+    return f" (filling {request.sent['type_filling']})" if platform == "mt5" else ""
 
 
 if __name__ == "__main__":

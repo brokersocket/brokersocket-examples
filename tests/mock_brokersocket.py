@@ -2,7 +2,8 @@
 
 The examples run against it as they are, with BROKERSOCKET_BASE_URL pointing here and a made-up key.
 It keeps one demo account's positions, pending orders, deals and trade requests (an MT5 account,
-or an MT4 or cTrader one with `broker.use_platform(...)`), and the workspace's copiers and webhooks
+or an MT4 or cTrader one with `broker.use_platform(...)`), closes all positions (with or without
+`cancel_pending`), and lists the workspace's copiers and webhooks
 (GET /v1/copiers and GET /v1/webhooks). It answers the calls the examples make the way the docs at
 docs.brokersocket.com describe, and checks the shape of every request body and every answer against
 the API's OpenAPI document (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields
@@ -56,11 +57,11 @@ RETCODES = {
     10030: "TRADE_RETCODE_INVALID_FILL",
 }
 
-# An MT5 order or close without type_filling is refused (422 invalid_request) before it is sent.
-# MT4 has no filling modes and takes one without it.
-MT5_NEEDS_FILLING = (
-    "type_filling is required on MT5 accounts: each symbol allows its own modes (its "
-    "`filling_modes`)"
+# An MT5 order or close without type_filling takes its symbol's mode, and is refused (422
+# filling_unavailable) with nothing sent when the symbol leaves a market deal no mode to use.
+NO_FILLING = (
+    "The symbol leaves no filling mode to pick: market execution with neither fok nor ioc "
+    "allowed. Nothing was sent: name type_filling."
 )
 # cTrader fills a market order or a close immediate or cancel only: `ioc` when left out, and any
 # other mode is refused (422 not_supported_on_ctrader) before anything is recorded or sent.
@@ -274,6 +275,14 @@ class Broker:
     plan: list[str] = field(default_factory=list[str])
     # Lookups of a pending request left before it settles.
     settles_after: dict[str, int] = field(default_factory=dict[str, int])
+    # What the next closes realised: "known" (every closing deal is known, so the totals are
+    # given), "pending" (the broker hasn't reported them all yet) or "unknown".
+    realised: str = "known"
+    # Closing all positions: what each Idempotency-Key's first call read and sent.
+    sweeps: dict[str, Json] = field(default_factory=dict[str, Json])
+    # How many of the next closes and cancellations a close-all makes reach nothing (the call
+    # ran out of time first, `deadline_reached`): they are listed in `failed` or `cancel_failed`.
+    sweep_failures: int = 0
     # False: the account's terminal isn't running, so calls that need it answer 503
     # account_not_connected (the account itself and the kill switch still answer).
     terminal_running: bool = True
@@ -527,6 +536,10 @@ class MockBrokersocket:
             case "DELETE", ["orders", ticket]:
                 template = t + "/orders/{order}"
                 return template, *self._trade(template, call, lambda c: self._cancel(int(ticket)))
+            case "POST", ["positions", "close-all"]:
+                return t + "/positions/close-all", *self._close_all(
+                    t + "/positions/close-all", call
+                )
             case "POST", ["positions", ticket, "close"]:
                 template = t + "/positions/{position}/close"
                 return template, *self._trade(template, call, lambda c: self._close(int(ticket), c))
@@ -640,6 +653,7 @@ class MockBrokersocket:
         sent = request["sent"]
         request["state"] = "placed"
         request["message"] = "The request was placed."
+        request.pop("realised", None)  # no deal: it closed nothing
         result.update(
             retcode=10008, retcode_name=RETCODES[10008], deal=0, position=0, volume=0, price=0
         )
@@ -700,20 +714,29 @@ class MockBrokersocket:
     def _ctrader(self) -> bool:
         return self.broker.account["platform"] == "ctrader"
 
-    def _filling_refusal(self, body: Json) -> tuple[int, Json] | None:
-        """What the API refuses about a market order's or a close's type_filling before anything
-        is recorded: MT5 needs one, and cTrader takes only ioc (its default)."""
-        if self._ctrader and body.get("type_filling", "ioc") != "ioc":
+    def _filling(self, body: Json, symbol: Json | None) -> str | tuple[int, Json] | None:
+        """The filling mode a market order or a close is sent with, or the API's refusal before
+        anything is recorded. A mode given is sent as it is (cTrader takes only ioc). Left out,
+        cTrader sends ioc, MT4 nothing (it has no filling modes), and MT5 the symbol's: `fok` if
+        it allows it, else `ioc`, else `fok` under instant or request execution and `return`
+        under exchange execution. With no symbol details, or under market execution allowing
+        neither fok nor ioc, MT5 refuses it (422 filling_unavailable)."""
+        given = body.get("type_filling")
+        if self._ctrader and given not in (None, "ioc"):
             return 422, _refusal("not_supported_on_ctrader", CTRADER_FILLING)
-        if not self._mt4 and not self._ctrader and body.get("type_filling") is None:
-            return 422, _refusal("invalid_request", MT5_NEEDS_FILLING)
-        return None
+        if given is not None or self._mt4:
+            return given
+        if self._ctrader:
+            return "ioc"
+        if symbol is None:
+            return 422, _refusal("filling_unavailable", "The symbol's details can't be read.")
+        return market_filling(symbol) or (422, _refusal("filling_unavailable", NO_FILLING))
 
-    def _sent(self, body: Json) -> Json:
-        """What was sent, as MqlTradeRequest: a filling mode left out is the platform's default."""
+    def _sent(self, body: Json, filling: str | None) -> Json:
+        """What was sent, as MqlTradeRequest, with the filling mode it went with."""
         sent = empty_sent() | body
-        if self._ctrader and "type_filling" not in body:
-            sent["type_filling"] = "ioc"
+        if filling is not None:
+            sent["type_filling"] = filling
         return sent
 
     def _remainder(self, position: Json, volume: float) -> Json:
@@ -765,16 +788,21 @@ class MockBrokersocket:
         request["error"] = "trade_rejected"
         request["message"] = message
         request["result"] = result
+        request.pop("realised", None)  # known to have closed nothing
 
     def _hold(self, request: Json, effects: Json | None) -> None:
         """No answer from the trade server yet: the trade takes effect when it settles."""
         if effects is not None:
             self._unapply(effects)
-        settled = {k: request[k] for k in ("state", "result", "message")}
+        settled = {
+            k: request[k] for k in ("state", "result", "message", "realised") if k in request
+        }
         self.broker.held[request["request"]] = (settled, effects)
         request["state"] = "pending"
         request["result"] = None
         request["message"] = "No answer from the trade server yet. It is not sent again."
+        if "realised" in request:  # a close with no answer yet: its deals aren't known
+            request["realised"] = {"status": "pending", "deals": []}
 
     def _settle(self, request: Json) -> None:
         settled, effects = self.broker.held.pop(request["request"])
@@ -803,9 +831,11 @@ class MockBrokersocket:
 
     def _check_order(self, body: Json, symbol: Json, whole: float | None = None) -> int | None:
         """The retcode MT5 would reject a market order with, or None. `whole` is the volume of
-        the position a close is for: closing all of it is allowed whatever the symbol's minimum."""
+        the position a close is for: closing all of it is allowed whatever the symbol's minimum.
+        A filling mode the API picked from the symbol is taken as it is."""
         # MT4 has no filling modes (a symbol lists none) and ignores type_filling.
-        if not self._mt4 and body.get("type_filling") not in symbol["filling_modes"]:
+        given = body.get("type_filling")
+        if not self._mt4 and given is not None and given not in symbol["filling_modes"]:
             return 10030
         closes_all = whole is not None and math.isclose(body["volume"], whole)
         if not closes_all and not _volume_ok(body["volume"], symbol):
@@ -821,12 +851,15 @@ class MockBrokersocket:
         if body["type"] not in ("buy", "sell"):
             self.problems.append("the mock only fills market orders")
             return 501, _refusal("mock_unsupported")
-        refusal = self._filling_refusal(body)
-        if refusal is not None:
-            return refusal
-        sent = self._sent(body) | {"action": "deal"}
-        request = self._new_request(sent)
         symbol = self.broker.symbols.get(body["symbol"])
+        mt5 = not self._mt4 and not self._ctrader
+        if mt5 and symbol is None and body.get("type_filling") is None:
+            return 404, _refusal("no_such_symbol")
+        filling = self._filling(body, symbol)
+        if isinstance(filling, tuple):
+            return filling
+        sent = self._sent(body, filling) | {"action": "deal"}
+        request = self._new_request(sent)
         retcode = 10013 if symbol is None else self._check_order(body, symbol)
         if retcode is not None:
             self._reject(request, retcode)
@@ -869,17 +902,18 @@ class MockBrokersocket:
 
     def _close(self, ticket: int, call: Call) -> tuple[Json, Json | None] | tuple[int, Json]:
         body: Json = call.body
-        refusal = self._filling_refusal(body)
-        if refusal is not None:
-            return refusal
         position = next((p for p in self.broker.positions if p["ticket"] == ticket), None)
         if position is None:
             return 404, _refusal("no_such_position")
+        symbol = self.broker.symbols.get(position["symbol"])
+        filling = self._filling(body, symbol)
+        if isinstance(filling, tuple):
+            return filling
+        assert symbol is not None, "a test removed the symbol of a position it closes"
         side = "sell" if position["type"] == "buy" else "buy"
-        sent = self._sent(body)
+        sent = self._sent(body, filling)
         sent |= {"action": "deal", "symbol": position["symbol"], "type": side, "position": ticket}
         request = self._new_request(sent)
-        symbol = self.broker.symbols[position["symbol"]]
         retcode = self._check_order(body, symbol, whole=position["volume"])
         if retcode is None and body["volume"] > position["volume"] + 1e-9:
             retcode = 10014
@@ -903,12 +937,27 @@ class MockBrokersocket:
         )
         if self._ctrader:
             request["result"]["position"] = ticket
+        request["realised"] = self._realised(out)
         if body["volume"] < position["volume"] - 1e-9:
             rest = self._remainder(position, round(position["volume"] - body["volume"], 8))
             effects["add_positions"].append(rest)
             if self._mt4:
                 request["result"]["remainder_ticket"] = rest["ticket"]
         return request, effects
+
+    def _realised(self, deal: Json) -> Json:
+        """What a close realised, as `broker.realised` says it is known: from its closing deal."""
+        if self.broker.realised != "known":
+            return {"status": self.broker.realised, "deals": []}
+        return {
+            "status": "known",
+            "profit": deal["profit"],
+            "commission": deal["commission"],
+            "swap": deal["swap"],
+            "fee": deal["fee"],
+            "currency": self.broker.account["currency"],
+            "deals": [deal["ticket"]],
+        }
 
     def _cancel(self, ticket: int) -> tuple[Json, Json | None] | tuple[int, Json]:
         order = next((o for o in self.broker.orders if o["ticket"] == ticket), None)
@@ -936,16 +985,8 @@ class MockBrokersocket:
         }
         closed: list[Json] = []
         for position in list(self.broker.positions):
-            body: Json = {"volume": position["volume"], "deviation": deviation}
-            if not self._mt4:  # MT4 has no filling modes: the close leaves it out
-                modes = self.broker.symbols[position["symbol"]]["filling_modes"]
-                body["type_filling"] = next(
-                    (m for m in ("fok", "ioc") if m in modes), modes[0] if modes else None
-                )
-            request, effects = self._close(position["ticket"], Call("POST", "", {}, {}, body))
-            assert isinstance(request, dict) and isinstance(effects, dict)
-            self._apply(effects)
-            self.broker.requests[request["request"]] = request
+            request = self._sweep_close(position, {"deviation": deviation})
+            assert isinstance(request, dict), request
             closed.append({"position": position["ticket"], "request": request})
         cancelled: list[Json] = []
         for order in list(self.broker.orders):
@@ -966,6 +1007,128 @@ class MockBrokersocket:
             "message": "The kill switch is engaged."
             + ("" if unanswered else " The account is flat."),
         }
+
+    # Closing all positions.
+
+    def _close_all(self, template: str, call: Call) -> tuple[int, Any]:
+        """Close every position the filters match. With `cancel_pending`, cancel every pending
+        order first and close every position open after that. An Idempotency-Key's first call
+        records what it read; the same key again reports the first call's requests and sends
+        only what never reached the broker, never touching anything opened since."""
+        body: Json = call.body or {}
+        if call.body is not None:
+            problems = body_errors(template, "POST", call.body)
+            if problems:
+                return 422, _refusal("invalid_request", "; ".join(problems))
+        flatten = bool(body.get("cancel_pending"))
+        filters = {name: body.get(name) for name in ("symbol", "side", "magic")}
+        if flatten and any(value is not None for value in filters.values()):
+            return 422, _refusal("invalid_request", "cancel_pending takes no symbol, side or magic")
+        sweep = self.broker.sweeps.get(call.key or "")
+        if sweep is not None and sweep["body"] != body:
+            return 422, _refusal("idempotency_key_reused")
+        if sweep is None:
+            # Each ticket's request once one reached the broker; None until then.
+            orders: dict[int, str | None] = {}
+            if flatten:
+                orders = {o["ticket"]: None for o in self.broker.orders}
+            sweep = {"body": body, "orders": orders, "positions": None}
+            if call.key is not None:
+                self.broker.sweeps[call.key] = sweep
+
+        cancellations, cancel_failed = self._sweep(sweep["orders"], self._sweep_cancel)
+        if sweep["positions"] is None:  # read after the cancellations, once
+            positions: dict[int, str | None] = {
+                p["ticket"]: None for p in self.broker.positions if _matches(p, filters)
+            }
+            sweep["positions"] = positions
+        closed, failed = self._sweep(
+            sweep["positions"], lambda t: self._sweep_close_ticket(t, body)
+        )
+
+        open_positions = self.broker.positions
+        if not flatten:
+            open_positions = [p for p in open_positions if p["ticket"] in sweep["positions"]]
+        # Trades with no known outcome that could still add exposure: never flat while there are.
+        unanswered = list(self.broker.held)
+        flat = not open_positions and not (flatten and self.broker.orders) and not unanswered
+        outcome: Json = {
+            "flat": flat,
+            "closed": [{"position": t, "request": r} for t, r in closed],
+            "failed": [refused | {"position": t} for t, refused in failed],
+            "remaining": len(open_positions),
+            "message": _sweep_message(flat, len(failed) + len(cancel_failed), unanswered),
+        }
+        if flatten:
+            outcome["cancellations"] = [{"order": t, "request": r} for t, r in cancellations]
+            outcome["cancel_failed"] = [refused | {"order": t} for t, refused in cancel_failed]
+            outcome["orders_remaining"] = len(self.broker.orders)
+        return 200, outcome
+
+    def _sweep(
+        self, tickets: dict[int, str | None], send: Any
+    ) -> tuple[list[tuple[int, Json]], list[tuple[int, Json]]]:
+        """Each ticket's request: recorded ones as they stand now, and a new one for each that
+        nothing reached the broker for yet. Returns (sent, refused)."""
+        sent: list[tuple[int, Json]] = []
+        refused: list[tuple[int, Json]] = []
+        for ticket, request_id in tickets.items():
+            if request_id is not None:
+                sent.append((ticket, copy.deepcopy(self.broker.requests[request_id])))
+                continue
+            answer = send(ticket)
+            if "request" in answer:
+                tickets[ticket] = answer["request"]
+                sent.append((ticket, copy.deepcopy(answer)))
+            else:
+                refused.append((ticket, answer))
+        return sent, refused
+
+    def _sweep_cancel(self, ticket: int) -> Json:
+        order = next((o for o in self.broker.orders if o["ticket"] == ticket), None)
+        refusal = self._sweep_refusal(order, "order_not_pending")
+        if refusal is not None:
+            return refusal
+        request, effects = self._cancel(ticket)
+        assert isinstance(request, dict) and isinstance(effects, dict)
+        self._apply(effects)
+        self.broker.requests[request["request"]] = request
+        return request
+
+    def _sweep_close_ticket(self, ticket: int, body: Json) -> Json:
+        position = next((p for p in self.broker.positions if p["ticket"] == ticket), None)
+        refusal = self._sweep_refusal(position, "no_such_position")
+        return refusal if refusal is not None else self._sweep_close(position, body)
+
+    def _sweep_refusal(self, row: Json | None, gone: str) -> Json | None:
+        """Why nothing reached the broker for a close or cancellation, if nothing did."""
+        if row is None:
+            return {"symbol": "", "error": gone, "message": "It is no longer open."}
+        if self.broker.sweep_failures > 0:
+            self.broker.sweep_failures -= 1
+            message = "The call ran out of time before this was sent."
+            return {"symbol": row["symbol"], "error": "deadline_reached", "message": message}
+        return None
+
+    def _sweep_close(self, position: Json | None, body: Json) -> Json:
+        """A close-all's or the kill switch's close of a whole position. A filling mode left out
+        is the symbol's, as an order without one takes it, or `return` when there is none: the
+        close still goes."""
+        assert position is not None
+        close: Json = {"volume": position["volume"], "deviation": body.get("deviation") or 0}
+        if body.get("comment"):
+            close["comment"] = body["comment"]
+        symbol = self.broker.symbols.get(position["symbol"])
+        if body.get("type_filling"):
+            close["type_filling"] = body["type_filling"]
+        elif not self._mt4 and not self._ctrader:
+            close["type_filling"] = (symbol and market_filling(symbol)) or "return"
+        request, effects = self._close(position["ticket"], Call("POST", "", {}, {}, close))
+        assert isinstance(request, dict), request
+        if effects is not None:
+            self._apply(effects)
+        self.broker.requests[request["request"]] = request
+        return request
 
     # The TradingView hook.
 
@@ -994,6 +1157,40 @@ def _template_for(method: str, parts: list[str]) -> str:
         ):
             return template
     raise KeyError(f"{method} {parts}")
+
+
+def market_filling(symbol: Json) -> str | None:
+    """The mode the API picks for an MT5 market deal that names none, or None if there is none:
+    `fok` if the symbol allows it, else `ioc`, else by its execution."""
+    modes = symbol["filling_modes"]
+    for mode in ("fok", "ioc"):
+        if mode in modes:
+            return mode
+    return {"instant": "fok", "request": "fok", "exchange": "return"}.get(symbol["execution"])
+
+
+def _matches(position: Json, filters: Json) -> bool:
+    """Whether a position matches a close-all's symbol, side and magic filters."""
+    return all(
+        value is None or position[name if name != "side" else "type"] == value
+        for name, value in filters.items()
+    )
+
+
+def _sweep_message(flat: bool, unsent: int, unanswered: list[str]) -> str:
+    if flat:
+        return "Every matching position is closed: the account is flat."
+    parts = ["Not flat."]
+    if unsent:
+        parts.append(
+            f"{unsent} never reached the broker: send the same Idempotency-Key to retry them."
+        )
+    if unanswered:
+        parts.append(
+            f"No outcome yet for {', '.join(unanswered)}: if one fills, send the call again with a "
+            "new Idempotency-Key to close what it opened."
+        )
+    return " ".join(parts)
 
 
 def _refusal(code: str, message: str | None = None) -> Json:

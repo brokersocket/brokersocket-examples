@@ -4,9 +4,9 @@ Replace `decide()` with your own signal. What's around it is the part worth keep
 
 - It trades only on a hedging account whose trade mode is demo, and reads the account again
   before every trade: if it stops being demo, or its login or server changes, the bot stops.
-- It holds at most one position, of the symbol's smallest volume, with a filling mode the symbol
-  allows. Its orders carry its magic number, and it only ever closes positions that carry it:
-  your other trades on the account are left alone.
+- It holds at most one position, of the symbol's smallest volume. Its orders carry its magic
+  number, and it only ever closes positions that carry it: your other trades on the account are
+  left alone. After each close it says what the close realised.
 - Each trade's idempotency key is saved to a journal before the trade is sent. One run at a time
   holds the journal. On start, it settles what an earlier run left open, and refuses to trade
   while a trade may have executed without an answer.
@@ -14,9 +14,10 @@ Replace `decide()` with your own signal. What's around it is the part worth keep
   end as a plain fill (no outcome yet, rejected, placed without a deal, settled by hand) stops
   the bot for you to look at, rather than have it trade on top.
 - On exit it leaves its position as it is, and says which trades, if any, may still execute.
-  With --kill-switch-on-exit it engages the account's kill switch, which closes every position
-  and cancels every pending order on the account (not only the bot's) and refuses new trades
-  until you lift it.
+  With --flatten-on-exit it cancels every pending order and closes every position on the account
+  (not only the bot's), and says whether the account is flat. With --kill-switch-on-exit it
+  engages the account's kill switch, which does the same and then refuses new trades until you
+  lift it.
 """
 
 from __future__ import annotations
@@ -39,7 +40,7 @@ from brokersocket import (
     TradeRequest,
 )
 from brokersocket.client import Account
-from brokersocket.types import AccountView, PositionView
+from brokersocket.types import AccountView, CloseAllOutcome, PositionView, Realised
 
 ACCOUNT = os.environ["BROKERSOCKET_ACCOUNT"]
 SYMBOL = os.environ.get("BROKERSOCKET_SYMBOL", "EURUSD")  # exactly as your broker names it
@@ -55,8 +56,23 @@ MARKET_FILLINGS: tuple[Literal["fok", "ioc"], ...] = ("fok", "ioc")
 
 
 def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
-    """A filling mode an MT5 symbol allows that a market order can use, if there is one."""
+    """A filling mode a symbol allows that a market order can use, if there is one."""
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
+
+
+def realised_text(request_id: str, realised: Realised | None) -> str:
+    """What a close realised: the totals of its closing deals, once the broker has reported them
+    all. Until then there are no amounts (never 0 in their place): look the request up later."""
+    if realised is None:
+        return "realised: nothing on record (its deals are in the account's history)"
+    if "profit" in realised:  # status "known": every closing deal is known
+        return (
+            f"realised profit {realised['profit']}, commission {realised['commission']}, "
+            f"swap {realised['swap']}, fee {realised['fee']} {realised['currency']}"
+        )
+    # "pending": the broker hasn't reported all of its deals yet. "unknown": they can't be told
+    # apart until the trade server's answer names its order.
+    return f"realised: {realised['status']} (look up {request_id} later for the totals)"
 
 
 def decide(prices: list[float]) -> Want | None:
@@ -172,10 +188,11 @@ class Bot:
         account = self.check_account()
         self.identity = (account["login"], account["server"])
         symbol = acct.symbols.get(SYMBOL)
-        # None on MT4, which has no filling modes: the trades then leave type_filling out. A
-        # cTrader symbol lists only ioc.
+        # A cTrader symbol lists only ioc, and its trades use that. Elsewhere they leave
+        # type_filling out: MT4 has no filling modes, and on MT5 the API picks the one the symbol
+        # allows (and refuses the trade, 422 filling_unavailable, where it allows none).
         self.filling: Literal["fok", "ioc"] | None = None
-        if account["platform"] != "mt4":
+        if account["platform"] == "ctrader":
             self.filling = market_filling(symbol["filling_modes"])
             if self.filling is None:
                 raise Stop(f"{SYMBOL} allows neither fok nor ioc: no market orders.")
@@ -265,6 +282,7 @@ class Bot:
         )
         if not filled(closed) or closed.state == "partial":
             raise Stop(f"The close didn't end as a full fill: {closed.state} {closed.message}")
+        print(f"close position {position['ticket']}: {realised_text(closed.id, closed.realised)}")
 
 
 def engage_kill_switch(bot: Bot | None, acct: Account) -> None:
@@ -284,8 +302,82 @@ def engage_kill_switch(bot: Bot | None, acct: Account) -> None:
         print(f"Engaged, but the terminal didn't answer: {error.kill_switch}")
         return
     print(f"Kill switch engaged. Flat: {outcome['flat']}. Lift it in the dashboard or the API.")
+    for swept in outcome["closed"]:
+        request = swept["request"]
+        realised = realised_text(request["request"], request.get("realised"))
+        print(f"  position {swept['position']}: close {request['state']}, {realised}")
     for request_id in outcome["unanswered"]:
         print(f"  {request_id} has no outcome yet: if it fills, the kill switch closes it")
+
+
+def flatten_account(bot: Bot | None, acct: Account) -> bool:
+    """Cancel every pending order and close every position on the account, the bot's and anyone
+    else's, in one close-all with cancel_pending. Unlike the kill switch, it doesn't block new
+    trades. True only if the account ends flat."""
+    if bot is None:
+        print("Not flattening the account: the bot never started trading.")
+        return False
+    try:
+        bot.check_account(ready=False)
+    except Stop as error:
+        print(f"Not flattening the account: {error}")
+        return False
+    print("Flattening the account: every pending order is cancelled and every position closed.")
+    key = brokersocket.new_key()
+    note({"key": key, "intent": "flatten the account"})  # saved before anything is sent
+    outcome = close_everything(acct, key)
+    if outcome is None:
+        return False
+    unsent = outcome["failed"] + outcome.get("cancel_failed", [])
+    if unsent and not outcome["flat"]:
+        # Nothing reached the broker for these. The same key sends only them: never a second
+        # close or cancellation for what it sent, and never a touch on anything opened since.
+        print(f"{len(unsent)} never reached the broker: sending the same key again for them.")
+        time.sleep(max((refused.get("retry_after") or 0) for refused in unsent))
+        outcome = close_everything(acct, key)
+        if outcome is None:
+            return False
+    note({"key": key, "final": True, "flat": outcome["flat"]})
+    if not outcome["flat"]:
+        # A rejected close, or a trade without a known outcome that may still open something:
+        # the same key won't touch either. A new key reads the account again.
+        print(
+            f"{outcome['message']} To close what is open now, flatten again: a new key reads the "
+            "account afresh."
+        )
+    return outcome["flat"]
+
+
+def close_everything(acct: Account, key: str) -> CloseAllOutcome | None:
+    """One close-all with cancel_pending under `key`, reported. None if it got no outcome."""
+    try:
+        outcome = acct.positions.close_all(
+            cancel_pending=True, deviation=DEVIATION, idempotency_key=key
+        )
+    except OutcomeUnknown:
+        print(f"No answer to the close-all: it may have closed some. Its key {key} stays open.")
+        return None
+    except BrokersocketError as error:
+        note({"key": key, "final": True, "refused": str(error)})  # refused: nothing was sent
+        print(f"The close-all was refused: {error}")
+        return None
+    # Sent: each in `cancellations` and `closed`, whatever its state (a rejected one included).
+    for swept in outcome.get("cancellations", []):
+        print(f"  order {swept['order']}: cancel {swept['request']['state']}")
+    for swept in outcome["closed"]:
+        request = swept["request"]
+        realised = realised_text(request["request"], request.get("realised"))
+        print(f"  position {swept['position']}: close {request['state']}, {realised}")
+    # Not sent: nothing reached the broker for these.
+    for refused in outcome.get("cancel_failed", []):
+        print(f"  order {refused['order']}: nothing sent ({refused['error']})")
+    for refused in outcome["failed"]:
+        print(f"  position {refused['position']}: nothing sent ({refused['error']})")
+    print(
+        f"Flat: {outcome['flat']}. Positions left: {outcome.get('remaining')}, "
+        f"pending orders left: {outcome.get('orders_remaining')}."
+    )
+    return outcome
 
 
 def report_open_trades() -> bool:
@@ -306,7 +398,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="A bot skeleton that trades a demo account.")
     parser.add_argument("--interval", type=float, default=5, help="seconds between steps")
     parser.add_argument("--steps", type=int, default=0, help="stop after this many (0: never)")
-    parser.add_argument(
+    on_exit = parser.add_mutually_exclusive_group()
+    on_exit.add_argument(
+        "--flatten-on-exit",
+        action="store_true",
+        help="on exit, cancel EVERY pending order and close EVERY position on the account, not "
+        "only the bot's (new trades are not blocked)",
+    )
+    on_exit.add_argument(
         "--kill-switch-on-exit",
         action="store_true",
         help="on exit, engage the account's kill switch: closes EVERY position and pending order "
@@ -339,7 +438,10 @@ def main() -> None:
         pass  # the usual way to stop it
     finally:
         try:
-            if options.kill_switch_on_exit:
+            if options.flatten_on_exit:
+                if not flatten_account(bot, acct):
+                    failure = failure or "The account isn't flat."
+            elif options.kill_switch_on_exit:
                 engage_kill_switch(bot, acct)
             elif bot is not None:
                 print(f"Stopped. Left as they are: {len(bot.mine())} of the bot's positions.")

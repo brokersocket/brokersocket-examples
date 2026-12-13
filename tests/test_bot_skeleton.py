@@ -16,6 +16,7 @@ from safety import check_trades
 EXAMPLE = "python/bot-skeleton/bot.py"
 MAGIC = 7310
 FAST = ("--interval", "0")
+CLOSE_ALL = "/positions/close-all"
 # Quiet, then a breakout up (buy), then a breakout down (close).
 UP_THEN_DOWN = [(1.0840, 1.0841)] * 6 + [(1.0850, 1.0851)] * 3 + [(1.0830, 1.0831)] * 3
 
@@ -50,9 +51,12 @@ def test_buys_on_the_signal_and_closes_only_its_own_position(
     place, close = mock.trades()
     assert place.body["type"] == "buy"
     assert "/positions/" in close.path
+    # On MT5 both leave the filling mode out: the API picks the symbol's.
+    assert "type_filling" not in place.body and "type_filling" not in close.body
     assert mock.broker.positions == [someone_elses]
-    assert mock.calls_to("POST", "/kill-switch") == []
+    assert mock.calls_to("POST", "/kill-switch") == mock.calls_to("POST", CLOSE_ALL) == []
     assert "Left as they are: 0 of the bot's positions" in result.stdout
+    assert "realised profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -103,6 +107,8 @@ def test_the_kill_switch_on_exit_is_only_engaged_when_asked(
     assert mock.calls.index(engage) > mock.calls.index(mock.trades()[-1])
     assert "Kill switch engaged" in result.stdout
     assert mock.broker.positions == []
+    [swept] = engage.answer["closed"]
+    assert f"position {swept['position']}: close completed, realised profit 0.12" in result.stdout
 
 
 def test_waits_for_a_trade_an_earlier_run_left_pending(
@@ -138,11 +144,14 @@ def test_refuses_to_trade_while_an_earlier_trade_may_have_executed(
     assert mock.trades() == []
 
 
-def test_refuses_an_account_that_isnt_demo(mock: MockBrokersocket, run: Callable[..., Run]) -> None:
+@pytest.mark.parametrize("on_exit", ["--kill-switch-on-exit", "--flatten-on-exit"])
+def test_refuses_an_account_that_isnt_demo(
+    mock: MockBrokersocket, run: Callable[..., Run], on_exit: str
+) -> None:
     mock.broker.account["trade_mode"] = "real"
     mock.broker.prices["EURUSD"] = UP_THEN_DOWN
 
-    result = run(EXAMPLE, *FAST, "--steps", "20", "--kill-switch-on-exit")
+    result = run(EXAMPLE, *FAST, "--steps", "20", on_exit)
 
     assert result.code != 0
     assert mock.trades() == []
@@ -342,3 +351,110 @@ def test_wont_trade_while_trading_isnt_allowed_but_the_kill_switch_still_engages
     assert "isn't ready to trade" in result.stderr
     assert mock.trades() == []
     assert len(mock.calls_to("POST", "/kill-switch")) == 1
+
+
+def pending_order(ticket: int, magic: int) -> dict[str, Any]:
+    return {
+        "comment": "",
+        "magic": magic,
+        "position": 0,
+        "price_open": 1.07,
+        "sl": 0,
+        "symbol": "EURUSD",
+        "ticket": ticket,
+        "tp": 0,
+        "type": "buy_limit",
+        "volume_current": 0.01,
+        "volume_initial": 0.01,
+    }
+
+
+def closes_of(mock: MockBrokersocket, ticket: int) -> list[dict[str, Any]]:
+    """Every close the account recorded for a position, however it was sent."""
+    return [r for r in mock.broker.requests.values() if r["sent"]["position"] == ticket]
+
+
+def test_flatten_on_exit_cancels_every_order_and_closes_every_position(
+    mock: MockBrokersocket, run: Callable[..., Run]
+) -> None:
+    mock.broker.prices["EURUSD"] = UP_THEN_DOWN[:7]  # buys, then exits holding it
+    mock.broker.positions.append(position(7001, magic=0))
+    mock.broker.orders.append(pending_order(7101, magic=0))
+
+    result = run(EXAMPLE, *FAST, "--steps", "7", "--flatten-on-exit")
+
+    assert result.code == 0, result.output
+    check_trades(mock, MAGIC, flattens=True)
+    [flatten] = mock.calls_to("POST", CLOSE_ALL)
+    assert flatten.body == {"cancel_pending": True, "deviation": 20}
+    assert mock.calls.index(flatten) > mock.calls.index(mock.trades()[0])
+    assert mock.broker.positions == mock.broker.orders == []
+    assert "order 7101: cancel completed" in result.stdout
+    assert "position 7001: close completed, realised profit 0.12" in result.stdout
+    assert "Flat: True. Positions left: 0, pending orders left: 0." in result.stdout
+    assert mock.calls_to("POST", "/kill-switch") == []
+
+
+def test_flatten_sends_the_same_key_again_only_for_what_never_reached_the_broker(
+    mock: MockBrokersocket, run: Callable[..., Run]
+) -> None:
+    mock.broker.prices["EURUSD"] = [(1.0840, 1.0841)]
+    mock.broker.positions += [position(7001, magic=0), position(7002, magic=0)]
+    mock.broker.orders.append(pending_order(7101, magic=0))
+    mock.broker.sweep_failures = 2  # the order's cancellation and the first close
+
+    result = run(EXAMPLE, *FAST, "--steps", "1", "--flatten-on-exit")
+
+    assert result.code == 0, result.output
+    check_trades(mock, MAGIC, flattens=True)
+    first, again = mock.calls_to("POST", CLOSE_ALL)
+    assert (again.key, again.body) == (first.key, first.body)
+    assert [r["order"] for r in first.answer["cancel_failed"]] == [7101]
+    assert [r["position"] for r in first.answer["failed"]] == [7001]
+    assert [c["position"] for c in first.answer["closed"]] == [7002]
+    assert "2 never reached the broker: sending the same key again" in result.stdout
+    assert again.answer["flat"] and again.answer["failed"] == again.answer["cancel_failed"] == []
+    # One close each: the repeat reported 7002's close and sent only 7001's.
+    assert len(closes_of(mock, 7001)) == len(closes_of(mock, 7002)) == 1
+    assert mock.broker.positions == mock.broker.orders == []
+
+
+def test_flatten_is_not_flat_while_a_trade_may_still_open_something_and_a_new_key_closes_it(
+    mock: MockBrokersocket, run: Callable[..., Run]
+) -> None:
+    mock.broker.prices["EURUSD"] = UP_THEN_DOWN[:7]
+    mock.broker.plan = ["pending_forever"]  # the bot's buy never gets an answer while it runs
+
+    first = run(EXAMPLE, *FAST, "--steps", "7", "--flatten-on-exit")
+
+    assert first.code != 0
+    check_trades(mock, MAGIC, flattens=True)
+    buy, flatten = mock.trades()
+    assert flatten.answer["flat"] is False
+    assert (flatten.answer["remaining"], flatten.answer["orders_remaining"]) == (0, 0)
+    assert buy.answer["request"] in first.stdout  # the message names it
+    assert "flatten again: a new key reads the account afresh" in first.stdout
+    assert len(mock.calls_to("POST", CLOSE_ALL)) == 1  # it sends no new key by itself
+    assert "May still execute: buy 0.01 EURUSD" in first.stdout
+
+    # The buy fills later. The next run's flatten, under a new key, closes what it opened.
+    mock.broker.settles_after[buy.answer["request"]] = 1
+    second = run(EXAMPLE, *FAST, "--steps", "1", "--flatten-on-exit")
+
+    assert second.code == 0, second.output
+    check_trades(mock, MAGIC, flattens=True)
+    _, again = mock.calls_to("POST", CLOSE_ALL)
+    assert again.key != flatten.key
+    opened = mock.broker.requests[buy.answer["request"]]["result"]["order"]
+    assert [c["position"] for c in again.answer["closed"]] == [opened]
+    assert again.answer["flat"] and mock.broker.positions == []
+
+
+def test_flatten_and_the_kill_switch_cant_both_be_asked_for(
+    mock: MockBrokersocket, run: Callable[..., Run]
+) -> None:
+    result = run(EXAMPLE, *FAST, "--steps", "1", "--flatten-on-exit", "--kill-switch-on-exit")
+
+    assert result.code == 2
+    assert "not allowed with argument" in result.stderr
+    assert mock.calls == []

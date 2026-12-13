@@ -5959,6 +5959,54 @@
           }
         }
       },
+      "CancelRefused": {
+        "type": "object",
+        "required": [
+          "order",
+          "symbol",
+          "error",
+          "message"
+        ],
+        "properties": {
+          "order": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "request": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocking": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Blocking"
+            }
+          },
+          "retry_after": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
       "CheckResult": {
         "type": "object",
         "required": [
@@ -6109,6 +6157,26 @@
             "format": "int64",
             "minimum": 0
           },
+          "cancellations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SweptOrder"
+            }
+          },
+          "cancel_failed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CancelRefused"
+            }
+          },
+          "orders_remaining": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0
+          },
           "message": {
             "type": "string"
           }
@@ -6165,6 +6233,9 @@
                 "type": "null"
               }
             ]
+          },
+          "cancel_pending": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -7006,6 +7077,87 @@
           }
         }
       },
+      "Realised": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RealisedKnown"
+          },
+          {
+            "$ref": "#/components/schemas/RealisedAwaited"
+          }
+        ]
+      },
+      "RealisedAwaited": {
+        "type": "object",
+        "required": [
+          "status",
+          "deals"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "unknown"
+            ]
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "RealisedKnown": {
+        "type": "object",
+        "required": [
+          "status",
+          "profit",
+          "commission",
+          "swap",
+          "fee",
+          "currency",
+          "deals"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "known"
+            ]
+          },
+          "profit": {
+            "type": "number",
+            "format": "double"
+          },
+          "commission": {
+            "type": "number",
+            "format": "double"
+          },
+          "swap": {
+            "type": "number",
+            "format": "double"
+          },
+          "fee": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "deals": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        }
+      },
       "Remaining": {
         "type": "object",
         "required": [
@@ -7079,6 +7231,9 @@
                 "type": "null"
               }
             ]
+          },
+          "realised": {
+            "$ref": "#/components/schemas/Realised"
           },
           "message": {
             "type": "string"
@@ -7939,6 +8094,7 @@
         "required": [
           "copied",
           "skipped",
+          "failed",
           "last_copy_ms"
         ],
         "properties": {
@@ -7946,6 +8102,9 @@
             "type": "integer"
           },
           "skipped": {
+            "type": "integer"
+          },
+          "failed": {
             "type": "integer"
           },
           "last_copy_ms": {
@@ -9049,6 +9208,7 @@
           "equity",
           "currency",
           "open_positions",
+          "open_copies",
           "positions",
           "daily_drawdown_pct",
           "daily_drawdown_limit_pct",
@@ -9114,6 +9274,12 @@
           },
           "open_positions": {
             "type": "integer"
+          },
+          "open_copies": {
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "positions": {
             "type": "array",

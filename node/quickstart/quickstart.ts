@@ -23,6 +23,7 @@ import {
   isOutstanding,
   newKey,
   OutcomeUnknown,
+  type RealisedOutcome,
   type TradeRequest,
 } from "brokersocket";
 
@@ -138,6 +139,28 @@ async function settleJournal(acct: Account): Promise<void> {
   }
 }
 
+/**
+ * What a close realised: the totals of its closing deals, once the broker has reported them all. Until
+ * then there are no amounts (never 0 in their place): look the request up later.
+ */
+function realisedText(requestId: string, realised: RealisedOutcome | undefined): string {
+  if (realised === undefined) return "Realised: nothing on record. Its deals are in the account's history.";
+  switch (realised.kind) {
+    case "known":
+      return `Realised: profit ${realised.profit}, commission ${realised.commission}, swap ${realised.swap}, fee ${realised.fee} ${realised.currency}`;
+    case "pending":
+      return `Realised: pending, the broker hasn't reported all of its deals yet. Look up ${requestId} later for the totals.`;
+    default:
+      // "unknown": its deals can't be told apart until the trade server's answer names its order.
+      return `Realised: ${realised.status}, its deals can't be told apart yet. Look up ${requestId} later, or read the account's history.`;
+  }
+}
+
+/** On MT5, the filling mode the API picked from the symbol for a trade that left it out. */
+function filledWith(request: TradeRequest): string {
+  return account.platform === "mt5" ? ` (filling ${request.sent.type_filling})` : "";
+}
+
 /** Send one trade with a key saved first, and follow it until it has an outcome. */
 async function send(
   acct: Account,
@@ -157,7 +180,9 @@ async function send(
       );
     }
     if (error instanceof BrokersocketError) {
-      note({ key, final: true, refused: error.message }); // refused: nothing was sent
+      // Refused, so nothing was sent: 422 filling_unavailable, say, when the symbol leaves no filling
+      // mode to pick.
+      note({ key, final: true, refused: error.message });
       stop(`'${intent}' was refused: ${error.message}`);
     }
     throw error;
@@ -202,13 +227,16 @@ if (leftovers.length > 0) {
   );
 }
 
-// A filling mode and a volume the symbol allows: MT5 rejects an order with any other. A market
-// order can use fok or ioc (a cTrader symbol lists only ioc). MT4 has no filling modes, so there the trades leave
-// it out: a field left undefined isn't sent.
+// The volume comes from the symbol: the trade server rejects one outside its minimum and step. On MT5
+// the trades leave the filling mode out, and the API picks the one the symbol allows (fok, else ioc,
+// else what its execution takes); `sent.type_filling` says which it sent. Where the symbol leaves none
+// to pick, the API refuses the trade (422 filling_unavailable) and sends nothing. MT4 has no filling
+// modes, so its trades leave it out too. A cTrader symbol lists only ioc, and its trades use that. A
+// field left undefined isn't sent.
 const symbol = await acct.symbols.get(SYMBOL);
-const mt4 = account.platform === "mt4"; // "mt5", "mt4" or "ctrader"
-const filling = mt4 ? undefined : (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode));
-if (!mt4 && !filling) {
+const ctrader = account.platform === "ctrader"; // "mt5", "mt4" or "ctrader"
+const filling = ctrader ? (["fok", "ioc"] as const).find((mode) => symbol.filling_modes.includes(mode)) : undefined;
+if (ctrader && !filling) {
   stop(`${SYMBOL} allows neither fok nor ioc (${symbol.filling_modes.join(", ")}): no market order.`);
 }
 if (symbol.trading !== "full") stop(`${SYMBOL} can't be bought and sold now (trading: ${symbol.trading}).`);
@@ -233,7 +261,9 @@ switch (order.kind) {
       console.log(`${order.state}, but not filled: order ${order.result.order}, no deal`);
       break;
     }
-    console.log(`Filled: deal ${order.result.deal}, ${order.result.volume} at ${order.result.price}`);
+    console.log(
+      `Filled: deal ${order.result.deal}, ${order.result.volume} at ${order.result.price}${filledWith(order)}`,
+    );
 
     // The position this order opened, whose identifier is the result's `position`. On MT5 and MT4 it is also
     // the order's ticket. A cTrader position has an id of its own, so there the order's ticket never stands in for it.
@@ -262,7 +292,8 @@ switch (order.kind) {
       // identifier, as MT4 gives what is left a new ticket.
       const left = (await acct.positions.list()).find((p) => p.identifier === position.identifier);
       if (left) stop(`Position ${position.ticket} is only partly closed: ${left.volume} left.`);
-      console.log(`Closed position ${position.ticket}: deal ${deal}`);
+      console.log(`Closed position ${position.ticket}: deal ${deal}${filledWith(closed)}`);
+      console.log(realisedText(closed.id, closed.realised));
     }
     break;
   }
