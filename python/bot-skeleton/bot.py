@@ -5,8 +5,9 @@ Replace `decide()` with your own signal. What's around it is the part worth keep
 - It trades only on a hedging account whose trade mode is demo, and reads the account again
   before every trade: if it stops being demo, or its login or server changes, the bot stops.
 - It holds at most one position, of the symbol's smallest volume. Its orders carry its magic
-  number, and it only ever closes positions that carry it: your other trades on the account are
-  left alone. After each close it says what the close realised.
+  number, and while it trades it closes only positions that carry it: your other trades on the
+  account are left alone unless you ask for an exit flag that closes everything (below). After
+  each close it says what the close realised.
 - Each trade's idempotency key is saved to a journal before the trade is sent. One run at a time
   holds the journal. On start, it settles what an earlier run left open, and refuses to trade
   while a trade may have executed without an answer.
@@ -15,9 +16,9 @@ Replace `decide()` with your own signal. What's around it is the part worth keep
   the bot for you to look at, rather than have it trade on top.
 - On exit it leaves its position as it is, and says which trades, if any, may still execute.
   With --flatten-on-exit it cancels every pending order and closes every position on the account
-  (not only the bot's), and says whether the account is flat. With --kill-switch-on-exit it
-  engages the account's kill switch, which does the same and then refuses new trades until you
-  lift it.
+  (not only the bot's), and says whether the account is flat; it won't while an earlier run's
+  trade has no known outcome. With --kill-switch-on-exit it engages the account's kill switch,
+  which does the same and then refuses new trades until you lift it.
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ DEVIATION = 20  # points, for symbols with instant or request execution
 LOOKBACK = 5  # prices the signal looks at
 JOURNAL = pathlib.Path("bot-journal.jsonl")
 LOCK = pathlib.Path("bot-journal.lock")
+FLATTEN = "flatten the account"  # the journal's intent for a close-all with cancel_pending
 
 Want = Literal["long", "flat"]
 # The filling modes a market order can use.
@@ -136,6 +138,17 @@ def open_entries() -> list[dict[str, Any]]:
 def settle_journal(acct: Account) -> None:
     """Finish what an earlier run left open before trading again."""
     for entry in open_entries():
+        if "request" not in entry and entry["intent"] == FLATTEN:
+            # A close-all reaches past the bot's magic number, and only its own key can finish it
+            # without a second close or cancellation of anything it sent.
+            raise Stop(
+                f"An earlier flatten (key {entry['key']}) may have executed: its answer never "
+                "came back, and it may have closed or cancelled anything on the account. Check "
+                f"every position, pending order and deal in the account's history, not only magic "
+                f"{MAGIC}. To finish it, send close_all again with the same key and the same body "
+                f"(cancel_pending true, deviation {DEVIATION}): that sends only what never reached "
+                f"the broker. Then remove its lines from {JOURNAL}."
+            )
         if "request" not in entry:
             raise Stop(
                 f"An earlier trade ({entry['intent']}, key {entry['key']}) may have executed: its "
@@ -317,14 +330,11 @@ def flatten_account(bot: Bot | None, acct: Account) -> bool:
     if bot is None:
         print("Not flattening the account: the bot never started trading.")
         return False
-    try:
-        bot.check_account(ready=False)
-    except Stop as error:
-        print(f"Not flattening the account: {error}")
+    if not ready_to_flatten(bot, "Not flattening the account"):
         return False
     print("Flattening the account: every pending order is cancelled and every position closed.")
     key = brokersocket.new_key()
-    note({"key": key, "intent": "flatten the account"})  # saved before anything is sent
+    note({"key": key, "intent": FLATTEN})  # saved before anything is sent
     outcome = close_everything(acct, key)
     if outcome is None:
         return False
@@ -334,6 +344,10 @@ def flatten_account(bot: Bot | None, acct: Account) -> bool:
         # close or cancellation for what it sent, and never a touch on anything opened since.
         print(f"{len(unsent)} never reached the broker: sending the same key again for them.")
         time.sleep(max((refused.get("retry_after") or 0) for refused in unsent))
+        if not ready_to_flatten(bot, "Not sending the same key again"):
+            # The first call answered: what it sent is in its answer, and the rest never left.
+            note({"key": key, "final": True, "flat": False})
+            return False
         outcome = close_everything(acct, key)
         if outcome is None:
             return False
@@ -348,6 +362,17 @@ def flatten_account(bot: Bot | None, acct: Account) -> bool:
     return outcome["flat"]
 
 
+def ready_to_flatten(bot: Bot, refusal: str) -> bool:
+    """A close-all sends trades, so like a buy it needs the same demo account, connected with
+    trading allowed. Read fresh before each call, the same key's second one included."""
+    try:
+        bot.check_account()
+    except (Stop, BrokersocketError) as error:
+        print(f"{refusal}: {error}")
+        return False
+    return True
+
+
 def close_everything(acct: Account, key: str) -> CloseAllOutcome | None:
     """One close-all with cancel_pending under `key`, reported. None if it got no outcome."""
     try:
@@ -355,7 +380,10 @@ def close_everything(acct: Account, key: str) -> CloseAllOutcome | None:
             cancel_pending=True, deviation=DEVIATION, idempotency_key=key
         )
     except OutcomeUnknown:
-        print(f"No answer to the close-all: it may have closed some. Its key {key} stays open.")
+        print(
+            f"No answer to the close-all: it may have closed or cancelled some. Its key {key} "
+            "stays open, and the next run says how to check the account and finish it."
+        )
         return None
     except BrokersocketError as error:
         note({"key": key, "final": True, "refused": str(error)})  # refused: nothing was sent
@@ -421,10 +449,12 @@ def main() -> None:
         stop(str(error))
 
     bot: Bot | None = None
+    settled = False  # what an earlier run left open
     failure: str | None = None
     try:
         bot = Bot(acct)  # checks the account before anything else
         settle_journal(acct)
+        settled = True
         bot.check_orders()
         print(f"Trading {bot.volume} {SYMBOL} with magic {MAGIC}. Ctrl+C stops.")
         step = 0
@@ -438,7 +468,12 @@ def main() -> None:
         pass  # the usual way to stop it
     finally:
         try:
-            if options.flatten_on_exit:
+            if options.flatten_on_exit and not settled and open_entries():
+                # A flatten under a new key would trade on top of the earlier run's trade, which
+                # may still execute: the journal is there to stop that.
+                print("Not flattening the account: an earlier run's trade has no known outcome.")
+                failure = failure or "The account isn't flat."
+            elif options.flatten_on_exit:
                 if not flatten_account(bot, acct):
                     failure = failure or "The account isn't flat."
             elif options.kill_switch_on_exit:

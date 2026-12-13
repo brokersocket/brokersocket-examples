@@ -369,6 +369,16 @@ def pending_order(ticket: int, magic: int) -> dict[str, Any]:
     }
 
 
+def journal(folder: pathlib.Path) -> dict[str, dict[str, Any]]:
+    """The bot's journal, each key's lines merged as the bot reads them."""
+    entries: dict[str, dict[str, Any]] = {}
+    file = folder / "bot-journal.jsonl"
+    for line in file.read_text().splitlines() if file.exists() else []:
+        entry = json.loads(line)
+        entries.setdefault(entry["key"], {}).update(entry)
+    return entries
+
+
 def closes_of(mock: MockBrokersocket, ticket: int) -> list[dict[str, Any]]:
     """Every close the account recorded for a position, however it was sent."""
     return [r for r in mock.broker.requests.values() if r["sent"]["position"] == ticket]
@@ -458,3 +468,50 @@ def test_flatten_and_the_kill_switch_cant_both_be_asked_for(
     assert result.code == 2
     assert "not allowed with argument" in result.stderr
     assert mock.calls == []
+
+
+def test_wont_flatten_on_top_of_an_earlier_flatten_that_got_no_answer(
+    mock: MockBrokersocket, run: Callable[..., Run], tmp_path: pathlib.Path
+) -> None:
+    mock.broker.positions.append(position(7001, magic=0))
+    earlier = {"key": "4b6f0f7e-2d0e-4c55-9d43-0a1b3b8f5e22", "intent": "flatten the account"}
+    (tmp_path / "bot-journal.jsonl").write_text(json.dumps(earlier) + "\n")
+
+    result = run(EXAMPLE, *FAST, "--steps", "1", "--flatten-on-exit")
+
+    assert result.code != 0
+    assert mock.calls_to("POST", CLOSE_ALL) == mock.trades() == []
+    assert [p["ticket"] for p in mock.broker.positions] == [7001]
+    assert "Not flattening the account: an earlier run's trade" in result.stdout
+    # It says to look at the whole account, and to finish it with the same key and body.
+    for words in ("every position, pending order and deal", earlier["key"], "same body"):
+        assert words in result.stderr
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"trade_allowed": False}, {"login": 5058427999, "server": "ExampleBroker-Live"}],
+)
+@pytest.mark.parametrize("reads", [1, 2])  # before the first close-all, or before the retry
+def test_flatten_reads_the_account_again_before_each_close_all(
+    mock: MockBrokersocket,
+    run: Callable[..., Run],
+    tmp_path: pathlib.Path,
+    change: dict[str, Any],
+    reads: int,
+) -> None:
+    mock.broker.prices["EURUSD"] = [(1.0840, 1.0841)]
+    mock.broker.positions += [position(7001, magic=0), position(7002, magic=0)]
+    mock.broker.sweep_failures = 1  # the first close never reaches the broker
+    mock.broker.account_changes_after = (reads, change)  # the bot's start is the first read
+
+    result = run(EXAMPLE, *FAST, "--steps", "1", "--flatten-on-exit")
+
+    assert result.code != 0
+    assert len(mock.calls_to("POST", CLOSE_ALL)) == reads - 1
+    assert [p["ticket"] for p in mock.broker.positions] == [7001, 7002][: 3 - reads]
+    refusal = "Not flattening the account" if reads == 1 else "Not sending the same key again"
+    assert refusal in result.stdout
+    # The first call's answer came back: nothing is left looking like a trade without one.
+    assert "May still execute" not in result.stdout
+    assert all(entry.get("final") for entry in journal(tmp_path).values())
