@@ -1270,7 +1270,7 @@ def copier_summaries() -> list[Json]:
                 },
             ],
             "symbols": {"to_check": 0, "unmapped": 1, "confirmed": 9},
-            "last_24h": {"copied": 14, "skipped": 2, "last_copy_ms": 1794067512304},
+            "last_24h": {"copied": 14, "skipped": 2, "failed": 0, "last_copy_ms": 1794067512304},
             "created_at": 1793894739212,
         },
         {
@@ -1301,7 +1301,7 @@ def copier_summaries() -> list[Json]:
                 }
             ],
             "symbols": {"to_check": 0, "unmapped": 0, "confirmed": 24},
-            "last_24h": {"copied": 0, "skipped": 0, "last_copy_ms": None},
+            "last_24h": {"copied": 0, "skipped": 0, "failed": 0, "last_copy_ms": None},
             "created_at": 1793967900120,
         },
     ]
