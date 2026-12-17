@@ -4,7 +4,8 @@ The examples run against it as they are, with BROKERSOCKET_BASE_URL pointing her
 It keeps one demo account's positions, pending orders, deals and trade requests (an MT5 account,
 or an MT4 or cTrader one with `broker.use_platform(...)`), closes all positions (with or without
 `cancel_pending`), and lists the workspace's copiers and webhooks
-(GET /v1/copiers and GET /v1/webhooks). It answers the calls the examples make the way the docs at
+(GET /v1/copiers and GET /v1/webhooks), and opens the account's price stream (a WebSocket at
+/v1/accounts/{account}/prices/stream). It answers the calls the examples make the way the docs at
 docs.brokersocket.com describe, and checks the shape of every request body and every answer against
 the API's OpenAPI document (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields
 and states can't drift from the API's without a test failing. That checks shapes, not behaviour:
@@ -13,7 +14,8 @@ what the mock does with a call is modelled on the docs and the engine.
 Tests change the account through `broker` before an example runs (its trade mode, a symbol's
 filling modes, what the next trade answers) and read `calls` afterwards: every call the example
 made (refused ones too, such as a 401 without the key), with the journal files as they were when
-each trade call arrived.
+each trade call arrived. A price stream sends what the test put in `broker.stream_scripts`, and
+`streams` keeps what each one opened with, received and how it closed.
 """
 
 from __future__ import annotations
@@ -38,6 +40,9 @@ HOOK_PATH = "/t/hk_mock0000000000/whk_mock0000000000000000"
 RESERVED_MAGIC = 2**52
 # The workspace's APIs the mock answers beside the account's, served by the control plane.
 CONTROL_PATHS = ("/v1/copiers", "/v1/webhooks")
+PRICE_STREAM_PATH = f"/v1/accounts/{ACCOUNT}/prices/stream"
+# The most symbols a price stream watches.
+STREAM_MAX_SYMBOLS = 50
 
 Json = dict[str, Any]
 
@@ -225,6 +230,17 @@ class Call:
 
 
 @dataclass
+class PriceStream:
+    """One price stream an example opened: what it asked for, what the mock sent and received,
+    and the close code (the example's own when it closed the stream, else the mock's)."""
+
+    symbols: list[str]
+    sent: list[Json] = field(default_factory=list[Json])
+    received: list[Any] = field(default_factory=list[Any])
+    close_code: int | None = None
+
+
+@dataclass
 class Broker:
     """The account behind the mock, and how it answers. Tests change it before a run."""
 
@@ -301,6 +317,10 @@ class Broker:
     # The workspace's copiers and webhooks, as GET /v1/copiers and GET /v1/webhooks answer them.
     copiers: list[Json] = field(default_factory=lambda: copier_summaries())
     webhooks: list[Json] = field(default_factory=lambda: webhook_list())
+    # What each price stream sends after its `connected` message, one script per stream in the
+    # order they open: messages, then a close code (an int) to close it with. A stream whose
+    # script has no close code, or with no script left, stays open sending nothing more.
+    stream_scripts: list[list[Json | int]] = field(default_factory=list[list[Json | int]])
 
     def use_platform(self, platform: str) -> None:
         """Make the account an MT5, MT4 or cTrader one, its symbols listing that platform's
@@ -317,6 +337,7 @@ class MockBrokersocket:
         self.broker = Broker()
         self.calls: list[Call] = []
         self.hook_posts: list[Json] = []
+        self.streams: list[PriceStream] = []
         self.problems: list[str] = []  # answers or bodies that don't match the API document
         # Where the example keeps its journal (*-journal.jsonl), read when a trade call arrives.
         self.journal_dir: pathlib.Path | None = None
@@ -362,6 +383,7 @@ class MockBrokersocket:
             self.broker = Broker()
             self.calls = []
             self.hook_posts = []
+            self.streams = []
             self.problems = []
             self.journal_dir = None
             self.start_positions = []
@@ -389,6 +411,8 @@ class MockBrokersocket:
     async def _handle(self, request: web.Request) -> web.StreamResponse:
         if request.path == HOOK_PATH and request.method == "POST":
             return await self._hook(request)
+        if request.path.endswith("/prices/stream"):
+            return await self._price_stream(request)
         prefix = f"/v1/accounts/{ACCOUNT}"
         control = request.path in CONTROL_PATHS
         if not control and not request.path.startswith("/v1/accounts/"):
@@ -1130,6 +1154,52 @@ class MockBrokersocket:
         self.broker.requests[request["request"]] = request
         return request
 
+    # The price stream.
+
+    async def _price_stream(self, request: web.Request) -> web.StreamResponse:
+        """The account's price stream, refused before it opens as the docs' Price streaming page
+        says, else opened: `connected` first, then the stream's script. The stream isn't in the
+        OpenAPI document, so its messages follow that page."""
+        call = await self._record(request)
+        # No permessage-deflate, like the gateway's WebSocket.
+        socket = web.WebSocketResponse(compress=False)
+        refusal = _auth_refusal(request.headers.get("Authorization")) or _stream_refusal(
+            request, upgrade=socket.can_prepare(request).ok
+        )
+        if refusal is not None:
+            call.status, call.answer = refusal
+            return self._json(*refusal)
+        call.status = 101
+        names = request.query["symbols"].split(",") if "symbols" in request.query else []
+        stream = PriceStream(names)
+        with self.lock:
+            self.streams.append(stream)
+            script = self.broker.stream_scripts.pop(0) if self.broker.stream_scripts else []
+            connected = bool(self.broker.account["connected"])
+            known = [name for name in names if name in self.broker.symbols]
+        await socket.prepare(request)
+        first: Json = {
+            "type": "connected",
+            "account": ACCOUNT,
+            "connected": connected,
+            "max_symbols": STREAM_MAX_SYMBOLS,
+            # Away from the broker, no name is confirmed or refused yet.
+            "subscribed": known if connected else [],
+            "pending": [] if connected else names,
+            "unknown": [name for name in names if name not in known] if connected else [],
+        }
+        for item in [first, *script]:
+            if isinstance(item, int):
+                stream.close_code = item
+                await socket.close(code=item)
+                return socket
+            await socket.send_json(item)
+            stream.sent.append(item)
+        async for message in socket:
+            stream.received.append(message.data)
+        stream.close_code = socket.close_code
+        return socket
+
     # The TradingView hook.
 
     async def _hook(self, request: web.Request) -> web.Response:
@@ -1195,6 +1265,21 @@ def _sweep_message(flat: bool, unsent: int, unanswered: list[str]) -> str:
 
 def _refusal(code: str, message: str | None = None) -> Json:
     return {"error": code, "message": message or f"Refused: {code}."}
+
+
+def _stream_refusal(request: web.Request, upgrade: bool) -> tuple[int, Json] | None:
+    """The price stream's refusals after the key, in the gateway's order: another account, a
+    request that isn't a WebSocket upgrade, then the query."""
+    if request.path != PRICE_STREAM_PATH:
+        return 404, _refusal("no_such_account", "No such account.")
+    if not upgrade:
+        return 426, _refusal("upgrade_required", "Open the stream with a WebSocket client.")
+    if set(request.query) - {"symbols"}:
+        return 400, _refusal("invalid_request", "The stream takes only symbols in its query.")
+    names = request.query["symbols"].split(",") if "symbols" in request.query else []
+    if "" in names or len(names) > STREAM_MAX_SYMBOLS:
+        return 400, _refusal("invalid_request", "symbols lists 1 to 50 names, comma separated.")
+    return None
 
 
 def _auth_refusal(authorization: str | None) -> tuple[int, Json] | None:
