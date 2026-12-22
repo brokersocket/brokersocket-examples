@@ -1307,22 +1307,13 @@ def copier_account(
         "location": {"london": "London", "new-york": "New York"}[region],
         "host_kind": "shared",
         "sandbox": False,
-        "sandbox_role": None,
     }
 
 
 def copier_summaries() -> list[Json]:
     """The workspace's copiers as GET /v1/copiers lists them, from the docs' example: the mock's
     account as a Master copying to an MT4 and a cTrader Follower (one of them switched off), and
-    the sandbox copier, which comes last."""
-    sandbox = {
-        "region": "london",
-        "location": "London",
-        "host_kind": "sandbox",
-        "sandbox": True,
-        "server": "Brokersocket-Sandbox",
-        "platform": "mt5",
-    }
+    one that has copied nothing yet."""
     return [
         {
             "id": "cp_01kc3m9qf2v8s5t6x4b0c1d2e7",
@@ -1330,7 +1321,6 @@ def copier_summaries() -> list[Json]:
             "status": "active",
             "kill_switch": False,
             "kill_switch_at": None,
-            "is_sandbox": False,
             "revision": 4,
             "applied": True,
             "master": copier_account(ACCOUNT, 5058427372, "ExampleBroker-Demo", "mt5"),
@@ -1360,28 +1350,25 @@ def copier_summaries() -> list[Json]:
         },
         {
             "id": "cp_01kc3n2b7x4d9e0f1g2h3j4k5m",
-            "name": "Sandbox copier",
+            "name": "MT4 to MT5",
             "status": "active",
             "kill_switch": False,
             "kill_switch_at": None,
-            "is_sandbox": True,
             "revision": 1,
             "applied": True,
-            "master": sandbox
-            | {
-                "id": "acc_0195f1e2a3b47c8d9e0f1a2b3c4d9c32",
-                "login": 50000412,
-                "sandbox_role": None,
-            },
+            "master": copier_account(
+                "acc_0195f1e2a3b47c8d9e0f1a2b3c4d9c32", 2100458113, "ExampleBroker-Live", "mt4"
+            ),
             "followers": [
                 {
                     "id": "cf_01kc3n2b7y5e0f1g2h3j4k5m6n",
-                    "account": sandbox
-                    | {
-                        "id": "acc_0195f1e2a3b47c8d9e0f1a2b3c4dad43",
-                        "login": 60000412,
-                        "sandbox_role": "copy_follower",
-                    },
+                    "account": copier_account(
+                        "acc_0195f1e2a3b47c8d9e0f1a2b3c4dad43",
+                        5058431190,
+                        "ExampleBroker-Demo",
+                        "mt5",
+                        region="new-york",
+                    ),
                     "enabled": True,
                 }
             ],

@@ -14,7 +14,7 @@ from brokersocket.types import CopierAccount, CopierList, WebhookList
 
 
 def list_copiers(client: Brokersocket) -> CopierList:
-    """Every copier of the key's workspace, the sandbox copier last."""
+    """Every copier of the key's workspace."""
     return client.copiers.list()
 
 
@@ -32,10 +32,9 @@ def describe_account(account: CopierAccount) -> str:
 def print_copiers(copiers: CopierList) -> None:
     print(f"Copiers: {len(copiers['copiers'])}")
     for copier in copiers["copiers"]:
-        sandbox = " (sandbox)" if copier["is_sandbox"] else ""
         kill_switch = "engaged" if copier["kill_switch"] else "off"
         applied = "applied" if copier["applied"] else "not applied on every host yet"
-        print(f'  {copier["id"]} "{copier["name"]}"{sandbox}: {copier["status"]}')
+        print(f'  {copier["id"]} "{copier["name"]}": {copier["status"]}')
         print(f"    Kill switch {kill_switch}, revision {copier['revision']} {applied}")
         print(f"    Master    {describe_account(copier['master'])}")
         for follower in copier["followers"]:
