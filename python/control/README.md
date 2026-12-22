@@ -3,7 +3,7 @@
 Lists your workspace's [Trade copiers](https://docs.brokersocket.com/trade-copier) and [webhooks](https://docs.brokersocket.com/webhooks) with `client.copiers.list()` and `client.webhooks.list()`. It only reads: it never makes, changes, pauses or deletes anything, and never touches a kill switch.
 
 - Copiers and webhooks belong to the workspace, so it needs only the API key, no account id.
-- `list_copiers()` and `list_webhooks()` return the answers whole, a `CopierList` (`{"copiers": [...]}`) and a `WebhookList` (`{"webhooks": [...]}`) from `brokersocket.types`, to use in your own code. The sandbox copier comes last, and webhooks come oldest first.
+- `list_copiers()` and `list_webhooks()` return the answers whole, a `CopierList` (`{"copiers": [...]}`) and a `WebhookList` (`{"webhooks": [...]}`) from `brokersocket.types`, to use in your own code. Webhooks come oldest first.
 - A copier's Master and Followers can be MT5, MT4 or cTrader accounts, in any mix: each account's `platform` says which (`mt5`, `mt4` or `ctrader`).
 - The `enabled` or `disabled` after a Follower is only its own `enabled` setting, not whether it is copying. An enabled Follower copies nothing while the copier is paused or blocked or its kill switch is engaged, so read it together with the copier's `status` and kill switch.
 - What it prints leaves out each webhook's `url` and `secret_hint`. The signing secret itself is never in an answer, and a receiver's URL can carry a token of its own, so keep it out of logs.

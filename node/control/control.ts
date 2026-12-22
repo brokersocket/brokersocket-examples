@@ -6,7 +6,7 @@
 
 import { Brokersocket, type CopierAccount, type CopierList, type WebhookList } from "brokersocket";
 
-/** Every copier of the key's workspace, the sandbox copier last. */
+/** Every copier of the key's workspace. */
 async function listCopiers(client: Brokersocket): Promise<CopierList> {
   return client.copiers.list();
 }
@@ -24,10 +24,9 @@ function describeAccount(account: CopierAccount): string {
 function printCopiers({ copiers }: CopierList): void {
   console.log(`Copiers: ${copiers.length}`);
   for (const copier of copiers) {
-    const sandbox = copier.is_sandbox ? " (sandbox)" : "";
     const killSwitch = copier.kill_switch ? "engaged" : "off";
     const applied = copier.applied ? "applied" : "not applied on every host yet";
-    console.log(`  ${copier.id} "${copier.name}"${sandbox}: ${copier.status}`);
+    console.log(`  ${copier.id} "${copier.name}": ${copier.status}`);
     console.log(`    Kill switch ${killSwitch}, revision ${copier.revision} ${applied}`);
     console.log(`    Master    ${describeAccount(copier.master)}`);
     for (const follower of copier.followers) {

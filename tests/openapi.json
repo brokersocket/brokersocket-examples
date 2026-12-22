@@ -2679,110 +2679,6 @@
         }
       }
     },
-    "/v1/copiers/sandbox": {
-      "post": {
-        "tags": [
-          "Trade copier"
-        ],
-        "operationId": "launch_sandbox_copier",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SandboxCopierLaunch"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CopierRefusal"
-                }
-              }
-            }
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/CopierRefusal"
-                    },
-                    {
-                      "$ref": "#/components/schemas/GatewayError"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/CopierRefusal"
-                    },
-                    {
-                      "$ref": "#/components/schemas/GatewayError"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/copiers/{copier}": {
       "get": {
         "tags": [
@@ -3570,15 +3466,6 @@
               }
             }
           },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CopierRefusal"
-                }
-              }
-            }
-          },
           "413": {
             "content": {
               "application/json": {
@@ -4006,138 +3893,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/copiers/{copier}/sandbox-tests": {
-      "post": {
-        "tags": [
-          "Trade copier"
-        ],
-        "operationId": "sandbox_test",
-        "parameters": [
-          {
-            "name": "copier",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CopierSandboxTest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CopierSandboxTestResult"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CopierRefusal"
-                }
-              }
-            }
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CopierRefusal"
-                }
-              }
-            }
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            }
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/CopierRefusal"
-                    },
-                    {
-                      "$ref": "#/components/schemas/GatewayError"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GatewayError"
-                }
-              }
-            },
-            "headers": {
-              "Retry-After": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/CopierRefusal"
-                    },
-                    {
-                      "$ref": "#/components/schemas/GatewayError"
-                    }
-                  ]
                 }
               }
             }
@@ -8017,8 +7772,7 @@
           "region",
           "location",
           "host_kind",
-          "sandbox",
-          "sandbox_role"
+          "sandbox"
         ],
         "properties": {
           "id": {
@@ -8055,16 +7809,6 @@
           },
           "sandbox": {
             "type": "boolean"
-          },
-          "sandbox_role": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "copy_follower",
-              null
-            ]
           }
         },
         "additionalProperties": false
@@ -8165,10 +7909,13 @@
           "sizing",
           "max_lots",
           "sltp",
+          "copy_sl",
+          "copy_tp",
           "reverse",
           "pending",
           "max_age_ms",
           "max_price_distance",
+          "sl_buffer",
           "daily_drawdown_pct"
         ],
         "properties": {
@@ -8189,6 +7936,12 @@
               "none"
             ]
           },
+          "copy_sl": {
+            "type": "boolean"
+          },
+          "copy_tp": {
+            "type": "boolean"
+          },
           "reverse": {
             "type": "boolean"
           },
@@ -8204,7 +7957,24 @@
             "minimum": 0
           },
           "max_price_distance": {
-            "$ref": "#/components/schemas/CopierPriceDistance"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierPriceDistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sl_buffer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierPriceDistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "daily_drawdown_pct": {
             "type": [
@@ -8247,6 +8017,12 @@
               null
             ]
           },
+          "copy_sl": {
+            "type": "boolean"
+          },
+          "copy_tp": {
+            "type": "boolean"
+          },
           "reverse": {
             "type": [
               "boolean",
@@ -8272,6 +8048,16 @@
             "minimum": 0
           },
           "max_price_distance": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CopierPriceDistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sl_buffer": {
             "oneOf": [
               {
                 "$ref": "#/components/schemas/CopierPriceDistance"
@@ -8398,7 +8184,6 @@
           "status",
           "kill_switch",
           "kill_switch_at",
-          "is_sandbox",
           "revision",
           "applied",
           "master",
@@ -8429,9 +8214,6 @@
               "integer",
               "null"
             ]
-          },
-          "is_sandbox": {
-            "type": "boolean"
           },
           "revision": {
             "type": "integer"
@@ -8475,7 +8257,6 @@
           "status",
           "kill_switch",
           "kill_switch_at",
-          "is_sandbox",
           "revision",
           "applied",
           "pending_hosts",
@@ -8509,9 +8290,6 @@
               "integer",
               "null"
             ]
-          },
-          "is_sandbox": {
-            "type": "boolean"
           },
           "revision": {
             "type": "integer"
@@ -8604,71 +8382,6 @@
         "properties": {
           "copier": {
             "$ref": "#/components/schemas/Copier"
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SandboxCopierLaunch": {
-        "type": "object",
-        "required": [
-          "copier",
-          "created"
-        ],
-        "properties": {
-          "copier": {
-            "$ref": "#/components/schemas/Copier"
-          },
-          "created": {
-            "type": "boolean"
-          }
-        },
-        "additionalProperties": false
-      },
-      "CopierSandboxTest": {
-        "type": "object",
-        "required": [
-          "action"
-        ],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "buy",
-              "partial_close",
-              "move_sl_breakeven",
-              "stale_price",
-              "kill_switch"
-            ]
-          }
-        },
-        "additionalProperties": false
-      },
-      "CopierSandboxTestResult": {
-        "type": "object",
-        "required": [
-          "action",
-          "ticket",
-          "message"
-        ],
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "buy",
-              "partial_close",
-              "move_sl_breakeven",
-              "stale_price",
-              "kill_switch"
-            ]
-          },
-          "ticket": {
-            "type": [
-              "integer",
-              "null"
-            ]
           },
           "message": {
             "type": "string"
@@ -8908,7 +8621,6 @@
             "enum": [
               "traded",
               "fx_major",
-              "listed",
               "stored"
             ]
           },
