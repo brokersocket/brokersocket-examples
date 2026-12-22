@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "brokersocket": "0.6.0"
+    "brokersocket": "0.6.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261207.1",
