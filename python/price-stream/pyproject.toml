@@ -3,7 +3,7 @@ name = "brokersocket-price-stream"
 version = "0"
 description = "An account's live prices over a WebSocket, printed as they come."
 requires-python = ">=3.10"
-dependencies = ["brokersocket==0.5.0"]
+dependencies = ["brokersocket==0.6.0"]
 
 [tool.uv]
 package = false
