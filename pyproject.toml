@@ -10,7 +10,7 @@ dev = [
   "aiohttp==3.14.5",
   "jsonschema==4.26.0",
   "pytest==9.2.0",
-  "ruff==0.17.6",
+  "ruff==0.17.8",
   "pyright==1.1.414",
   # The examples' own dependencies, so pyright can check them from here.
   "brokersocket==0.7.0",
