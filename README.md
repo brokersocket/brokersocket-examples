@@ -2,7 +2,7 @@
 
 [Website](https://brokersocket.com) · [Try the API](https://brokersocket.com/metatrader-rest-api) · [Documentation](https://docs.brokersocket.com/quickstart) · [Free sandbox](https://app.brokersocket.com/register)
 
-Small projects that run as they are, using the [Python](https://github.com/brokersocket/brokersocket-python) and [TypeScript](https://github.com/brokersocket/brokersocket-node) clients for the Brokersocket API: REST access to MetaTrader 5, MetaTrader 4 and cTrader accounts hosted by Brokersocket, their live prices over a WebSocket, the workspace's Trade copiers, webhooks and trading Rules, and TradingView alerts posted to a hook.
+Small projects that run as they are, using the [Python](https://github.com/brokersocket/brokersocket-python) and [TypeScript](https://github.com/brokersocket/brokersocket-node) clients for the Brokersocket API: REST access to MetaTrader 5, MetaTrader 4 and cTrader accounts hosted by Brokersocket, their live prices over a WebSocket, the workspace's Trade copiers, webhooks and Rules, and TradingView alerts posted to a hook.
 
 **Use a demo account.** The examples that trade refuse to run unless the account's trade mode is `demo` and it is a hedging account. They are written to be copied into your own code, so they show the parts that keep a real account safe too.
 
@@ -23,7 +23,7 @@ They run as they are on MT5, MT4 and cTrader accounts: the API has the same call
 | [`node/price-stream`](node/price-stream) | The live price stream in TypeScript |
 | [`tradingview`](tradingview) | Alert message templates, and a dry run posted to your own hook (`"test": true`). Hooks trade MT5, MT4 and cTrader accounts |
 
-Each folder has its own README, an `.env.example` and pinned dependencies. Copy `.env.example` to `.env` and fill it in: your workspace's key from the dashboard's **API key** page (`bsk_...`) and the account's id (`acc_...`) from the same page. The `control` examples need only the key, as copiers and webhooks belong to the workspace. The `rules` examples need the key and an account's id. In `tradingview/` it takes your hook's URL instead: a hook's URL is its credential, and the dry run doesn't use the API key.
+Each folder has its own README, an `.env.example` and pinned dependencies. Copy `.env.example` to `.env` and fill it in: your workspace's key from the dashboard's **API key** page (`bsk_...`) and the account's id (`acc_...`) from the same page. The `control` examples need only the key, as copiers and webhooks belong to the workspace. In `tradingview/` it takes your hook's URL instead: a hook's URL is its credential, and the dry run doesn't use the API key.
 
 ## What every trading example does
 

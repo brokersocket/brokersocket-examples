@@ -87,13 +87,7 @@ function printRuleStates(status: RuleAccountStatus): void {
   for (const rule of status.rules) {
     console.log(`    ${rule.rule}: ${rule.state}`);
     for (const meter of rule.meters) {
-      // A meter's limit or used can be null when its engine didn't measure it: never show either
-      // as 0.
-      const limit: number | null = meter.limit;
-      const used: number | null = meter.used;
-      if (limit === null) continue;
-      const usedText = used === null ? "not known" : `${used}`;
-      console.log(`      ${meter.kind}: ${usedText} of ${limit}${meterUnit(meter.unit, status.currency)} used`);
+      console.log(`      ${meter.kind}: ${meter.used} of ${meter.limit}${meterUnit(meter.unit, status.currency)} used`);
     }
   }
 }

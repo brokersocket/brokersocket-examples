@@ -28,6 +28,7 @@ import math
 import pathlib
 import threading
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from aiohttp import web
@@ -506,12 +507,7 @@ class MockBrokersocket:
         if path == "/v1/rules" and method == "GET":
             if (refusal := self._rules_account_refusal(call)) is not None:
                 return path, *refusal
-            rules = copy.deepcopy(self.broker.rules)
-            scope = call.query.get("scope")
-            status = call.query.get("status")
-            rules = [r for r in rules if scope is None or r["scope"] == scope]
-            rules = [r for r in rules if status is None or r["status"] == status]
-            return path, 200, {"rules": rules}
+            return path, 200, {"rules": copy.deepcopy(self.broker.rules)}
         if path == "/v1/rules/status" and method == "GET":
             if (refusal := self._rules_account_refusal(call)) is not None:
                 return path, *refusal
@@ -558,43 +554,31 @@ class MockBrokersocket:
             return 404, _rule_refusal("not_found", "There is no such account.")
         return None
 
-    def _rule_account(self) -> Json:
-        account = self.broker.account
+    @staticmethod
+    def _rule_lock(rule: Json) -> Json:
+        lock = rule["lock"]
         return {
-            "id": account["id"],
-            "name": f"{account['server']} \u00b7 {account['login']}",
-            "server": account["server"],
-            "login": account["login"],
-            "platform": account["platform"],
-            "sandbox": False,
+            "source": "rule",
+            "rule": rule["id"],
+            "name": rule["name"],
+            "template": rule["template"],
+            "since_ms": _ms_from_rfc3339(lock["locked_at"]),
+            "auto_lift_at_ms": (
+                None if lock["auto_lift_at"] is None else _ms_from_rfc3339(lock["auto_lift_at"])
+            ),
+            "flatten": any(
+                action["type"] == "flatten"
+                for stage in rule["definition"]["stages"]
+                for action in stage["then"]
+            ),
+            "message": lock["message"],
         }
 
     def _rule_locks(self) -> list[Json]:
         locks: list[Json] = []
         for rule in self.broker.rules:
-            lock = rule["lock"]
-            if lock is None:
-                continue
-            locks.append(
-                {
-                    "source": "rule",
-                    "rule": rule["id"],
-                    "name": rule["name"],
-                    "template": rule["template"],
-                    "since_ms": _ms_from_rfc3339(lock["locked_at"]),
-                    "auto_lift_at_ms": (
-                        None
-                        if lock["auto_lift_at"] is None
-                        else _ms_from_rfc3339(lock["auto_lift_at"])
-                    ),
-                    "flatten": any(
-                        action["type"] == "flatten"
-                        for stage in rule["definition"]["stages"]
-                        for action in stage["then"]
-                    ),
-                    "message": lock["message"],
-                }
-            )
+            if rule["lock"] is not None:
+                locks.append(self._rule_lock(rule))
         for lock in self.broker.account["kill_switch"].get("locks", []):
             locks.append(
                 {
@@ -624,34 +608,12 @@ class MockBrokersocket:
         }
         rules: list[Json] = []
         for rule in self.broker.rules:
-            lock = rule["lock"]
             rules.append(
                 {
                     "rule": rule["id"],
                     "state": states.get(rule["status"], rule["status"]),
                     "waiting_for": None,
-                    "lock": (
-                        None
-                        if lock is None
-                        else {
-                            "source": "rule",
-                            "rule": rule["id"],
-                            "name": rule["name"],
-                            "template": rule["template"],
-                            "since_ms": _ms_from_rfc3339(lock["locked_at"]),
-                            "auto_lift_at_ms": (
-                                None
-                                if lock["auto_lift_at"] is None
-                                else _ms_from_rfc3339(lock["auto_lift_at"])
-                            ),
-                            "flatten": any(
-                                action["type"] == "flatten"
-                                for stage in rule["definition"]["stages"]
-                                for action in stage["then"]
-                            ),
-                            "message": lock["message"],
-                        }
-                    ),
+                    "lock": None if rule["lock"] is None else self._rule_lock(rule),
                     "suspended_until_ms": None,
                     "next_reset_ms": (
                         1798131600000 if rule["scope"] == "account" and answered else None
@@ -668,7 +630,7 @@ class MockBrokersocket:
             )
         if not answered:
             return {
-                "account": self._rule_account(),
+                "account": rule_account_summary(),
                 "connected": False,
                 "currency": None,
                 "balance": None,
@@ -679,7 +641,7 @@ class MockBrokersocket:
             }
         locks = self._rule_locks()
         return {
-            "account": self._rule_account(),
+            "account": rule_account_summary(),
             "connected": bool(account["connected"]),
             "currency": account["currency"],
             "balance": account["balance"],
@@ -1527,8 +1489,6 @@ def _rule_refusal(code: str, message: str) -> Json:
 
 
 def _ms_from_rfc3339(value: str) -> int:
-    from datetime import datetime
-
     return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp() * 1000)
 
 
@@ -1660,19 +1620,19 @@ def rule_summaries() -> list[Json]:
 
 
 def default_rule_meters() -> dict[str, list[Json]]:
-    """The account rule's meters, from the docs' example."""
+    """The account rule's meters, matching the mock account's balance."""
     return {
         "rl_01kc3m9qf3a1b2c3d4e5f6g7h8": [
             {
                 "kind": "daily_loss",
                 "unit": "money",
-                "used": 250,
-                "limit": 4040,
-                "remaining": 3790,
-                "value": -250,
+                "used": 0,
+                "limit": 400,
+                "remaining": 400,
+                "value": 0,
                 "level": None,
-                "day_start_balance": 100000,
-                "day_start_equity": 101000,
+                "day_start_balance": 10000,
+                "day_start_equity": 10000,
                 "estimated": False,
             }
         ]

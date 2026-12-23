@@ -8,7 +8,6 @@ types from `brokersocket.types`, to use in your own code.
 from __future__ import annotations
 
 import os
-from typing import cast
 
 from brokersocket import Brokersocket
 from brokersocket.types import (
@@ -89,15 +88,8 @@ def print_rule_states(status: RuleAccountStatus) -> None:
     for rule in status["rules"]:
         print(f"    {rule['rule']}: {rule['state']}")
         for meter in rule["meters"]:
-            # A meter's limit or used can be null when its engine didn't measure it: never show
-            # either as 0.
-            limit = cast(float | None, meter["limit"])
-            used = cast(float | None, meter["used"])
-            if limit is None:
-                continue
-            used_text = "not known" if used is None else f"{used:g}"
             unit = meter_unit(meter["unit"], status["currency"])
-            print(f"      {meter['kind']}: {used_text} of {limit:g}{unit} used")
+            print(f"      {meter['kind']}: {meter['used']:g} of {meter['limit']:g}{unit} used")
 
 
 def print_rule_status(status: RuleStatusList) -> None:

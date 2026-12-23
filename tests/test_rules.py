@@ -50,7 +50,7 @@ def test_lists_status_and_previews_without_changing_anything(
     assert "Kill switch: off" in result.stdout
     for rule in mock.broker.rules:
         assert f"    {rule['id']}: watching" in result.stdout
-    assert "daily_loss: 250 of 4040 USD used" in result.stdout
+    assert "daily_loss: 0 of 400 USD used" in result.stdout
     assert "Preview (nothing is saved):" in result.stdout
     assert "Warnings: none" in result.stdout
     assert "Errors: none" in result.stdout
@@ -93,6 +93,7 @@ def test_shows_a_dry_run_and_a_rule_holding_a_lock(
         "auto_lift_at": "2026-12-23T22:00:00.000Z",
         "message": "Daily loss limit reached.",
     }
+    mock.broker.rule_meters[account_rule["id"]][0].update(used=120, remaining=280, value=-120)
 
     result = rules()
 
@@ -105,7 +106,7 @@ def test_shows_a_dry_run_and_a_rule_holding_a_lock(
     assert f"    {account_rule['id']}: locked" in result.stdout
     assert "Kill switch: engaged" in result.stdout
     assert 'rule "Daily loss limit": Daily loss limit reached.' in result.stdout
-    assert "daily_loss: 250 of 4040 USD used" in result.stdout
+    assert "daily_loss: 120 of 400 USD used" in result.stdout
 
 
 def test_says_figures_are_not_known_when_the_host_did_not_answer(
@@ -123,7 +124,7 @@ def test_says_figures_are_not_known_when_the_host_did_not_answer(
     assert "Kill switch: not known" in result.stdout
     assert "Balance 0" not in result.stdout
     assert "equity 0" not in result.stdout
-    assert "250 of 4040" not in result.stdout
+    assert "120 of 400" not in result.stdout
     assert "None" not in result.stdout
 
 
