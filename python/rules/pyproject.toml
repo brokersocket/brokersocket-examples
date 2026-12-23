@@ -1,0 +1,9 @@
+[project]
+name = "brokersocket-rules"
+version = "0"
+description = "An account's trading rules, their live status and a preview, without changing anything."
+requires-python = ">=3.10"
+dependencies = ["brokersocket==0.7.0"]
+
+[tool.uv]
+package = false
