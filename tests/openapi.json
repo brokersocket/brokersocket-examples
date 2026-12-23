@@ -5521,6 +5521,1300 @@
           }
         }
       }
+    },
+    "/v1/rules": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "list_rules",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "position",
+                "account"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "dry_run",
+                "paused",
+                "locked",
+                "attention",
+                "pending",
+                "suspended"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "create_rule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/preview": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "preview_rule",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulePreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/presets": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "list_rule_presets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulePackList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/presets/{pack}/apply": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "apply_rule_preset",
+        "parameters": [
+          {
+            "name": "pack",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyRulePreset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleSavedAll"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/clone": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "clone_rules",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneRules"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleSavedAll"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/executions": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "list_rule_executions",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "rule",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "applied",
+                "filled",
+                "partial",
+                "dry_run",
+                "skipped",
+                "failed",
+                "locked",
+                "unlocked",
+                "warning",
+                "attention",
+                "recovered"
+              ]
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleExecutionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/executions/{execution}": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "rule_execution",
+        "parameters": [
+          {
+            "name": "execution",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleExecutionShown"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/status": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "rule_status",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleStatusList"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/{rule}": {
+      "get": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "rule",
+        "parameters": [
+          {
+            "name": "rule",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleShown"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "update_rule",
+        "parameters": [
+          {
+            "name": "rule",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "delete_rule",
+        "parameters": [
+          {
+            "name": "rule",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rules/{rule}/lift": {
+      "post": {
+        "tags": [
+          "Rules"
+        ],
+        "operationId": "lift_rule_lock",
+        "parameters": [
+          {
+            "name": "rule",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiftRule"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleLifted"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuleRefusal"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuleRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6378,6 +7672,55 @@
           }
         }
       },
+      "KillSwitchLockView": {
+        "type": "object",
+        "required": [
+          "source",
+          "since_ms",
+          "flatten",
+          "message"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since_ms": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "auto_lift_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "flatten": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
       "KillSwitchNotConnected": {
         "type": "object",
         "required": [
@@ -6460,7 +7803,8 @@
       "KillSwitchView": {
         "type": "object",
         "required": [
-          "engaged"
+          "engaged",
+          "locks"
         ],
         "properties": {
           "engaged": {
@@ -6480,6 +7824,15 @@
             ],
             "format": "int64",
             "minimum": 0
+          },
+          "locks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KillSwitchLockView"
+            }
+          },
+          "message": {
+            "type": "string"
           }
         }
       },
@@ -7915,8 +9268,7 @@
           "pending",
           "max_age_ms",
           "max_price_distance",
-          "sl_buffer",
-          "daily_drawdown_pct"
+          "sl_buffer"
         ],
         "properties": {
           "sizing": {
@@ -7974,12 +9326,6 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "daily_drawdown_pct": {
-            "type": [
-              "number",
-              "null"
             ]
           }
         },
@@ -8065,12 +9411,6 @@
               {
                 "type": "null"
               }
-            ]
-          },
-          "daily_drawdown_pct": {
-            "type": [
-              "number",
-              "null"
             ]
           }
         },
@@ -8781,7 +10121,8 @@
           "price_open",
           "sl",
           "tp",
-          "profit"
+          "profit",
+          "swap"
         ],
         "properties": {
           "ticket": {
@@ -8816,6 +10157,12 @@
             ]
           },
           "profit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "swap": {
             "type": [
               "number",
               "null"
@@ -8912,6 +10259,7 @@
         "required": [
           "follower",
           "account",
+          "connected",
           "status",
           "reason",
           "symbol",
@@ -8922,8 +10270,6 @@
           "open_positions",
           "open_copies",
           "positions",
-          "daily_drawdown_pct",
-          "daily_drawdown_limit_pct",
           "last_snapshot_ms",
           "hop"
         ],
@@ -8933,6 +10279,9 @@
           },
           "account": {
             "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
           },
           "status": {
             "type": "string",
@@ -8998,18 +10347,6 @@
             "items": {
               "$ref": "#/components/schemas/CopierPosition"
             }
-          },
-          "daily_drawdown_pct": {
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "daily_drawdown_limit_pct": {
-            "type": [
-              "number",
-              "null"
-            ]
           },
           "last_snapshot_ms": {
             "type": [
@@ -9566,7 +10903,6 @@
           "avg_slippage_pips",
           "avg_slippage_money",
           "currency",
-          "worst_daily_drawdown_pct",
           "last_snapshot_ms"
         ],
         "properties": {
@@ -9606,12 +10942,6 @@
           "currency": {
             "type": [
               "string",
-              "null"
-            ]
-          },
-          "worst_daily_drawdown_pct": {
-            "type": [
-              "number",
               "null"
             ]
           },
@@ -9739,7 +11069,12 @@
           "billing_hold.off",
           "alert.refused",
           "delivery.completed",
-          "delivery.failed"
+          "delivery.failed",
+          "rule.triggered",
+          "rule.warning",
+          "rule.locked",
+          "rule.unlocked",
+          "rule.attention"
         ]
       },
       "WebhookEventPattern": {
@@ -9759,9 +11094,15 @@
           "alert.refused",
           "delivery.completed",
           "delivery.failed",
+          "rule.triggered",
+          "rule.warning",
+          "rule.locked",
+          "rule.unlocked",
+          "rule.attention",
           "trading.*",
           "account_health.*",
           "tradingview.*",
+          "rules.*",
           "deal.*",
           "request.*",
           "order.*",
@@ -9769,7 +11110,8 @@
           "kill_switch.*",
           "billing_hold.*",
           "alert.*",
-          "delivery.*"
+          "delivery.*",
+          "rule.*"
         ]
       },
       "WebhookRotation": {
@@ -10196,6 +11538,11 @@
               "alert.refused",
               "delivery.completed",
               "delivery.failed",
+              "rule.triggered",
+              "rule.warning",
+              "rule.locked",
+              "rule.unlocked",
+              "rule.attention",
               "webhook.test"
             ]
           },
@@ -10477,6 +11824,11 @@
               "alert.refused",
               "delivery.completed",
               "delivery.failed",
+              "rule.triggered",
+              "rule.warning",
+              "rule.locked",
+              "rule.unlocked",
+              "rule.attention",
               "webhook.test"
             ]
           },
@@ -10629,6 +11981,2515 @@
             "type": "string"
           }
         }
+      },
+      "RuleRefusal": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "not_found",
+              "invalid",
+              "conflict",
+              "forbidden",
+              "host_unavailable"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleTemplate": {
+        "type": "string",
+        "enum": [
+          "breakeven",
+          "trailing_stop",
+          "profit_ladder",
+          "default_levels",
+          "max_hold",
+          "daily_loss",
+          "daily_profit",
+          "consistency",
+          "max_drawdown",
+          "overtrading",
+          "session",
+          "custom"
+        ]
+      },
+      "RuleState": {
+        "type": "string",
+        "enum": [
+          "active",
+          "dry_run",
+          "paused",
+          "locked",
+          "attention",
+          "pending",
+          "suspended"
+        ]
+      },
+      "RuleSummary": {
+        "type": "object",
+        "required": [
+          "scope",
+          "trigger",
+          "actions",
+          "sentence"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "string"
+          },
+          "sentence": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "server",
+          "login",
+          "platform",
+          "sandbox"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "server": {
+            "type": "string"
+          },
+          "login": {
+            "type": "integer"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "mt5",
+              "mt4",
+              "ctrader"
+            ]
+          },
+          "sandbox": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleLock": {
+        "type": "object",
+        "required": [
+          "locked_at",
+          "auto_lift_at",
+          "message"
+        ],
+        "properties": {
+          "locked_at": {
+            "type": "string"
+          },
+          "auto_lift_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleAttention": {
+        "type": "object",
+        "required": [
+          "since",
+          "message"
+        ],
+        "properties": {
+          "since": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleKillSwitchLock": {
+        "type": "object",
+        "required": [
+          "source",
+          "rule",
+          "name",
+          "template",
+          "since_ms",
+          "auto_lift_at_ms",
+          "flatten",
+          "message"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "rule"
+            ]
+          },
+          "rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "since_ms": {
+            "type": "integer"
+          },
+          "auto_lift_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "flatten": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleKillSwitch": {
+        "type": "object",
+        "required": [
+          "engaged",
+          "locks"
+        ],
+        "properties": {
+          "engaged": {
+            "type": "boolean"
+          },
+          "locks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleKillSwitchLock"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleMeter": {
+        "type": "object",
+        "required": [
+          "kind",
+          "unit",
+          "used",
+          "limit",
+          "remaining",
+          "value",
+          "level",
+          "day_start_balance",
+          "day_start_equity",
+          "estimated"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "daily_loss",
+              "daily_profit",
+              "profit_lock",
+              "consistency",
+              "drawdown",
+              "losses_in_a_row",
+              "trades_today",
+              "open_positions",
+              "open_lots"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "count",
+              "lots"
+            ]
+          },
+          "used": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "level": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "day_start_balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "day_start_equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "estimated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleEngineAttention": {
+        "type": "object",
+        "required": [
+          "since_ms",
+          "reason",
+          "message"
+        ],
+        "properties": {
+          "since_ms": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleStatus": {
+        "type": "object",
+        "required": [
+          "rule",
+          "state",
+          "waiting_for",
+          "lock",
+          "suspended_until_ms",
+          "next_reset_ms",
+          "meters",
+          "managed_positions",
+          "attention",
+          "last_run_ms"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "watching",
+              "waiting",
+              "dry_run",
+              "locked",
+              "suspended",
+              "attention",
+              "paused"
+            ]
+          },
+          "waiting_for": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lock": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleKillSwitchLock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suspended_until_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "next_reset_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "meters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleMeter"
+            }
+          },
+          "managed_positions": {
+            "type": "integer"
+          },
+          "attention": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleEngineAttention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_run_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleAccountStatus": {
+        "type": "object",
+        "required": [
+          "account",
+          "connected",
+          "currency",
+          "balance",
+          "equity",
+          "answered",
+          "kill_switch",
+          "rules"
+        ],
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/RuleAccount"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "answered": {
+            "type": "boolean"
+          },
+          "kill_switch": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleKillSwitch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleStatus"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleStatusList": {
+        "type": "object",
+        "required": [
+          "accounts"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleAccountStatus"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RulePositionScope": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "position"
+          },
+          "symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "all",
+              "buy",
+              "sell"
+            ]
+          },
+          "magics": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "comment": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "exclude_copier_trades": {
+            "type": "boolean"
+          },
+          "exclude_hosted_ea_trades": {
+            "type": "boolean"
+          },
+          "positions": {
+            "type": "string",
+            "enum": [
+              "new",
+              "all"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleAccountScope": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "account"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleDay": {
+        "type": "string",
+        "enum": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      },
+      "RuleAccountMeasure": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "percent"
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleOffsetMeasure": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "pips",
+              "money"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleTrailDistance": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "pips",
+              "price_percent",
+              "money"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleStopLevel": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "pips",
+              "money",
+              "balance_percent"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleTargetLevel": {
+        "type": "object",
+        "required": [
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "pips",
+              "money",
+              "balance_percent",
+              "r"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWindow": {
+        "type": "object",
+        "required": [
+          "days",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleDay"
+            },
+            "minItems": 1
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleBlackoutWeekly": {
+        "type": "object",
+        "required": [
+          "type",
+          "days",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "weekly"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleDay"
+            },
+            "minItems": 1
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleBlackoutDated": {
+        "type": "object",
+        "required": [
+          "type",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "dated"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleBlackout": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RuleBlackoutWeekly"
+          },
+          {
+            "$ref": "#/components/schemas/RuleBlackoutDated"
+          }
+        ]
+      },
+      "RuleDailyFlat": {
+        "type": "object",
+        "required": [
+          "at",
+          "reopen"
+        ],
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "reopen": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWeekend": {
+        "type": "object",
+        "required": [
+          "close_at",
+          "minutes_before",
+          "reopen_day",
+          "reopen_at"
+        ],
+        "properties": {
+          "close_at": {
+            "type": "string"
+          },
+          "minutes_before": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "reopen_day": {
+            "type": "string",
+            "enum": [
+              "sat",
+              "sun",
+              "mon"
+            ]
+          },
+          "reopen_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenOpened": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "opened"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenProfit": {
+        "type": "object",
+        "required": [
+          "type",
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "profit"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "pips",
+              "balance_percent",
+              "r",
+              "tp_percent"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenHeld": {
+        "type": "object",
+        "required": [
+          "type",
+          "minutes"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "held"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 525600
+          },
+          "only": {
+            "type": "string",
+            "enum": [
+              "any",
+              "losing",
+              "below"
+            ]
+          },
+          "below": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenDailyLoss": {
+        "type": "object",
+        "required": [
+          "type",
+          "unit",
+          "value",
+          "basis"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "daily_loss"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "percent"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "balance",
+              "equity",
+              "higher"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenDailyProfit": {
+        "type": "object",
+        "required": [
+          "type",
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "daily_profit"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "percent"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenDailyProfitPullback": {
+        "type": "object",
+        "required": [
+          "type",
+          "activation",
+          "pullback"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "daily_profit_pullback"
+          },
+          "activation": {
+            "$ref": "#/components/schemas/RuleAccountMeasure"
+          },
+          "pullback": {
+            "$ref": "#/components/schemas/RuleAccountMeasure"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenConsistencyTarget": {
+        "type": "object",
+        "required": [
+          "type",
+          "profit_target",
+          "percent",
+          "buffer_percent"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "consistency_target"
+          },
+          "profit_target": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "percent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "buffer_percent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenConsistencyDynamic": {
+        "type": "object",
+        "required": [
+          "type",
+          "percent",
+          "buffer_percent",
+          "cycle_start"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "consistency_dynamic"
+          },
+          "percent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 100
+          },
+          "buffer_percent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "cycle_start": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenMaxDrawdown": {
+        "type": "object",
+        "required": [
+          "type",
+          "unit",
+          "value",
+          "floor"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "max_drawdown"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "money",
+              "percent"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "floor": {
+            "type": "string",
+            "enum": [
+              "static",
+              "trailing",
+              "trailing_eod"
+            ]
+          },
+          "start_equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenOvertrading": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "overtrading"
+          },
+          "max_losses_in_a_row": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "max_trades_per_day": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "max_open_positions": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "max_open_lots": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleWhenSession": {
+        "type": "object",
+        "required": [
+          "type",
+          "zone"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "session"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleWindow"
+            },
+            "maxItems": 50
+          },
+          "blackouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleBlackout"
+            },
+            "maxItems": 50
+          },
+          "daily_flat": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleDailyFlat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekend": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleWeekend"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleTrigger": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RuleWhenOpened"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenProfit"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenHeld"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenDailyLoss"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenDailyProfit"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenDailyProfitPullback"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenConsistencyTarget"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenConsistencyDynamic"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenMaxDrawdown"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenOvertrading"
+          },
+          {
+            "$ref": "#/components/schemas/RuleWhenSession"
+          }
+        ]
+      },
+      "RuleActionBreakeven": {
+        "type": "object",
+        "required": [
+          "type",
+          "offset"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "breakeven"
+          },
+          "offset": {
+            "$ref": "#/components/schemas/RuleOffsetMeasure"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleActionTrail": {
+        "type": "object",
+        "required": [
+          "type",
+          "distance",
+          "step_pips"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "trail"
+          },
+          "distance": {
+            "$ref": "#/components/schemas/RuleTrailDistance"
+          },
+          "step_pips": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "cooldown_s": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 3600,
+            "default": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleActionPartialClose": {
+        "type": "object",
+        "required": [
+          "type",
+          "percent",
+          "of"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "partial_close"
+          },
+          "percent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "of": {
+            "type": "string",
+            "enum": [
+              "original",
+              "remaining"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleActionClose": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "close"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleActionSetLevels": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "set_levels"
+          },
+          "sl": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleStopLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tp": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleTargetLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleActionFlatten": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "flatten"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleActionLock": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "lock"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleAction": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RuleActionBreakeven"
+          },
+          {
+            "$ref": "#/components/schemas/RuleActionTrail"
+          },
+          {
+            "$ref": "#/components/schemas/RuleActionPartialClose"
+          },
+          {
+            "$ref": "#/components/schemas/RuleActionClose"
+          },
+          {
+            "$ref": "#/components/schemas/RuleActionSetLevels"
+          },
+          {
+            "$ref": "#/components/schemas/RuleActionFlatten"
+          },
+          {
+            "$ref": "#/components/schemas/RuleActionLock"
+          }
+        ]
+      },
+      "RuleStage": {
+        "type": "object",
+        "required": [
+          "when",
+          "then"
+        ],
+        "properties": {
+          "when": {
+            "$ref": "#/components/schemas/RuleTrigger"
+          },
+          "then": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleAction"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleReset": {
+        "type": "object",
+        "required": [
+          "zone",
+          "time"
+        ],
+        "properties": {
+          "zone": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "auto_lift": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleDefinitionPosition": {
+        "type": "object",
+        "required": [
+          "version",
+          "scope",
+          "stages"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RulePositionScope"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleStage"
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "max_spread_pips": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "reset": {
+            "type": "null"
+          },
+          "warn_at_percent": {
+            "type": "null"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleDefinitionAccount": {
+        "type": "object",
+        "required": [
+          "version",
+          "scope",
+          "stages"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "scope": {
+            "$ref": "#/components/schemas/RuleAccountScope"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleStage"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "max_spread_pips": {
+            "type": "null"
+          },
+          "reset": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleReset"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warn_at_percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleDefinition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/RuleDefinitionPosition"
+          },
+          {
+            "$ref": "#/components/schemas/RuleDefinitionAccount"
+          }
+        ]
+      },
+      "Rule": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "template",
+          "scope",
+          "account",
+          "definition",
+          "summary",
+          "enabled",
+          "monitor_only",
+          "version",
+          "status",
+          "applied",
+          "lock",
+          "suspended_until",
+          "attention",
+          "last_run_at",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/RuleTemplate"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "position",
+              "account"
+            ]
+          },
+          "account": {
+            "$ref": "#/components/schemas/RuleAccount"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/RuleDefinition"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RuleSummary"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "monitor_only": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RuleState"
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "lock": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleLock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suspended_until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attention": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleAttention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_run_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleList": {
+        "type": "object",
+        "required": [
+          "rules"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleSaved": {
+        "type": "object",
+        "required": [
+          "rule",
+          "warnings"
+        ],
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleSavedAll": {
+        "type": "object",
+        "required": [
+          "rules",
+          "warnings"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleShown": {
+        "type": "object",
+        "required": [
+          "rule"
+        ],
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleDeleted": {
+        "type": "object",
+        "required": [
+          "rule",
+          "deleted"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RulePreview": {
+        "type": "object",
+        "required": [
+          "summary",
+          "warnings",
+          "errors"
+        ],
+        "properties": {
+          "summary": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RulePackInput": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "required",
+          "default"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "default": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RulePackRule": {
+        "type": "object",
+        "required": [
+          "template",
+          "name",
+          "value",
+          "definition"
+        ],
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/RuleTemplate"
+          },
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/RuleDefinition"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RulePack": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "inputs",
+          "rules"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RulePackInput"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RulePackRule"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RulePackList": {
+        "type": "object",
+        "required": [
+          "packs"
+        ],
+        "properties": {
+          "packs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RulePack"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateRule": {
+        "type": "object",
+        "required": [
+          "account",
+          "template",
+          "definition"
+        ],
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/RuleTemplate"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/RuleDefinition"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "monitor_only": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreviewRule": {
+        "type": "object",
+        "required": [
+          "account",
+          "template",
+          "definition"
+        ],
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/RuleTemplate"
+          },
+          "definition": {
+            "$ref": "#/components/schemas/RuleDefinition"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateRule": {
+        "type": "object",
+        "required": [],
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "definition": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleDefinition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "monitor_only": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApplyRulePreset": {
+        "type": "object",
+        "required": [
+          "accounts"
+        ],
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "monitor_only": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CloneRules": {
+        "type": "object",
+        "required": [
+          "rules",
+          "accounts"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "monitor_only": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "LiftRule": {
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecutionRule": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "template",
+          "version",
+          "deleted"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecutionAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "server",
+          "login",
+          "platform",
+          "sandbox"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "server": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "platform": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "mt5",
+              "mt4",
+              "ctrader",
+              null
+            ]
+          },
+          "sandbox": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecutionMetric": {
+        "type": "object",
+        "required": [
+          "kind",
+          "value",
+          "limit",
+          "basis",
+          "level"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "daily_loss",
+              "daily_profit",
+              "profit_lock",
+              "consistency",
+              "drawdown",
+              "losses_in_a_row",
+              "trades_today",
+              "open_positions",
+              "open_lots",
+              "session"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "level": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecutionLock": {
+        "type": "object",
+        "required": [
+          "auto_lift_at_ms",
+          "flatten",
+          "by",
+          "suspended_until_ms"
+        ],
+        "properties": {
+          "auto_lift_at_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "flatten": {
+            "type": "boolean"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "reset",
+              "user",
+              "window"
+            ]
+          },
+          "suspended_until_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecution": {
+        "type": "object",
+        "required": [
+          "id",
+          "execution",
+          "at",
+          "kind",
+          "rule",
+          "account",
+          "stage",
+          "action",
+          "outcome",
+          "dry_run",
+          "symbol",
+          "position",
+          "ticket",
+          "side",
+          "volume",
+          "closed_volume",
+          "entry_price",
+          "trigger_price",
+          "fill_price",
+          "profit",
+          "currency",
+          "sl_before",
+          "sl_after",
+          "tp_before",
+          "tp_after",
+          "reason",
+          "message",
+          "retcode",
+          "retcode_name",
+          "request",
+          "engine_ms",
+          "broker_ms",
+          "equity",
+          "balance",
+          "metric",
+          "lock",
+          "open_positions",
+          "pending_orders"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "execution": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rule.triggered",
+              "rule.skipped",
+              "rule.failed",
+              "rule.warning",
+              "rule.locked",
+              "rule.unlocked",
+              "rule.attention",
+              "rule.recovered"
+            ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RuleExecutionRule"
+          },
+          "account": {
+            "$ref": "#/components/schemas/RuleExecutionAccount"
+          },
+          "stage": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3
+          },
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "breakeven",
+              "trail",
+              "partial_close",
+              "close",
+              "set_levels",
+              "lock",
+              "unlock",
+              "warning",
+              "block",
+              null
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "filled",
+              "partial",
+              "dry_run",
+              "skipped",
+              "failed",
+              "locked",
+              "unlocked",
+              "warning",
+              "attention",
+              "recovered"
+            ]
+          },
+          "dry_run": {
+            "type": "boolean"
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "ticket": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "side": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "buy",
+              "sell",
+              null
+            ]
+          },
+          "volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "closed_volume": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "entry_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "trigger_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "fill_price": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "profit": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sl_before": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sl_after": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tp_before": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "tp_after": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retcode": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "retcode_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "engine_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "broker_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "equity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "balance": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "metric": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleExecutionMetric"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lock": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RuleExecutionLock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "open_positions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "pending_orders": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecutionPage": {
+        "type": "object",
+        "required": [
+          "executions",
+          "next"
+        ],
+        "properties": {
+          "executions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleExecution"
+            }
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleExecutionShown": {
+        "type": "object",
+        "required": [
+          "execution"
+        ],
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/RuleExecution"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RuleLifted": {
+        "type": "object",
+        "required": [
+          "rule",
+          "kill_switch"
+        ],
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "kill_switch": {
+            "$ref": "#/components/schemas/RuleKillSwitch"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -10667,6 +14528,9 @@
     },
     {
       "name": "Webhooks"
+    },
+    {
+      "name": "Rules"
     }
   ]
 }

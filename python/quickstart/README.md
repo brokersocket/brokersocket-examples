@@ -13,7 +13,7 @@ Reads a demo account, buys the smallest volume the symbol allows, handles the ou
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/) (or Python 3.10 or later and `pip install brokersocket==0.6.1`).
+You need [uv](https://docs.astral.sh/uv/) (or Python 3.10 or later and `pip install brokersocket==0.7.0`).
 
 ```bash
 cp .env.example .env   # then put in your key and a demo account's id

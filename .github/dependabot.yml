@@ -7,6 +7,7 @@ updates:
       - /python/bot-skeleton
       - /python/history-pandas
       - /python/control
+      - /python/rules
     schedule:
       interval: monthly
     groups:
@@ -18,6 +19,7 @@ updates:
       - /node/quickstart
       - /node/worker
       - /node/control
+      - /node/rules
     schedule:
       interval: monthly
     groups:

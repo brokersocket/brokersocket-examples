@@ -3,8 +3,9 @@
 The examples run against it as they are, with BROKERSOCKET_BASE_URL pointing here and a made-up key.
 It keeps one demo account's positions, pending orders, deals and trade requests (an MT5 account,
 or an MT4 or cTrader one with `broker.use_platform(...)`), closes all positions (with or without
-`cancel_pending`), and lists the workspace's copiers and webhooks
-(GET /v1/copiers and GET /v1/webhooks), and opens the account's price stream (a WebSocket at
+`cancel_pending`), lists the workspace's copiers and webhooks (GET /v1/copiers and GET
+/v1/webhooks), lists an account's rules, their status and a preview (GET /v1/rules, GET
+/v1/rules/status and POST /v1/rules/preview), and opens the account's price stream (a WebSocket at
 /v1/accounts/{account}/prices/stream). It answers the calls the examples make the way the docs at
 docs.brokersocket.com describe, and checks the shape of every request body and every answer against
 the API's OpenAPI document (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields
@@ -27,6 +28,7 @@ import math
 import pathlib
 import threading
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from aiohttp import web
@@ -39,7 +41,13 @@ ACCOUNT = "acc_0195f1e2a3b47c8d9e0f1a2b3c4d5e6f"
 HOOK_PATH = "/t/hk_mock0000000000/whk_mock0000000000000000"
 RESERVED_MAGIC = 2**52
 # The workspace's APIs the mock answers beside the account's, served by the control plane.
-CONTROL_PATHS = ("/v1/copiers", "/v1/webhooks")
+CONTROL_PATHS = (
+    "/v1/copiers",
+    "/v1/webhooks",
+    "/v1/rules",
+    "/v1/rules/status",
+    "/v1/rules/preview",
+)
 PRICE_STREAM_PATH = f"/v1/accounts/{ACCOUNT}/prices/stream"
 # The most symbols a price stream watches.
 STREAM_MAX_SYMBOLS = 50
@@ -253,7 +261,7 @@ class Broker:
             "currency": "USD",
             "equity": 10000,
             "id": ACCOUNT,
-            "kill_switch": {"deviation": None, "engaged": False, "since": None},
+            "kill_switch": {"deviation": None, "engaged": False, "locks": [], "since": None},
             "leverage": 500,
             "login": 5058427372,
             "margin": 0,
@@ -317,6 +325,14 @@ class Broker:
     # The workspace's copiers and webhooks, as GET /v1/copiers and GET /v1/webhooks answer them.
     copiers: list[Json] = field(default_factory=lambda: copier_summaries())
     webhooks: list[Json] = field(default_factory=lambda: webhook_list())
+    # The workspace's rules, as GET /v1/rules lists them, and the meters GET /v1/rules/status
+    # reports for them. False `rules_answered` is an account whose host did not answer.
+    rules: list[Json] = field(default_factory=lambda: rule_summaries())
+    rule_meters: dict[str, list[Json]] = field(default_factory=lambda: default_rule_meters())
+    rules_answered: bool = True
+    # What POST /v1/rules/preview answers besides its summary.
+    preview_warnings: list[str] = field(default_factory=list[str])
+    preview_errors: dict[str, list[str]] = field(default_factory=dict[str, list[str]])
     # What each price stream sends after its `connected` message, one script per stream in the
     # order they open: messages, then a close code (an int) to close it with. A stream whose
     # script has no close code, or with no script left, stays open sending nothing more.
@@ -429,7 +445,7 @@ class MockBrokersocket:
             return self._json(*refusal)
         with self.lock:
             if control:
-                template, status, answer = self._control(request.method, request.path)
+                template, status, answer = self._control(request.method, request.path, call)
             else:
                 template, status, answer = self._route(
                     request.method, request.path[len(prefix) :] or "/", call
@@ -475,14 +491,168 @@ class MockBrokersocket:
     def _json(status: int, body: Any) -> web.Response:
         return web.json_response(body, status=status)
 
-    def _control(self, method: str, path: str) -> tuple[str | None, int, Any]:
-        """The workspace's copiers and webhooks: the lists only, which is all the mock answers."""
+    def _control(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
+        """The workspace's copiers, webhooks and the rules calls the example reads."""
+        if path.startswith("/v1/rules"):
+            return self._rules(method, path, call)
         if method != "GET":
             self.problems.append(f"the mock doesn't answer {method} {path}")
             return None, 501, {"error": "mock_unsupported", "message": "Not in the mock."}
         if path == "/v1/copiers":
             return path, 200, {"copiers": copy.deepcopy(self.broker.copiers)}
         return path, 200, {"webhooks": copy.deepcopy(self.broker.webhooks)}
+
+    def _rules(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
+        """GET /v1/rules, GET /v1/rules/status and POST /v1/rules/preview, and nothing else."""
+        if path == "/v1/rules" and method == "GET":
+            if (refusal := self._rules_account_refusal(call)) is not None:
+                return path, *refusal
+            return path, 200, {"rules": copy.deepcopy(self.broker.rules)}
+        if path == "/v1/rules/status" and method == "GET":
+            if (refusal := self._rules_account_refusal(call)) is not None:
+                return path, *refusal
+            account = call.query.get("account")
+            if account is None and not self.broker.rules:
+                return path, 200, {"accounts": []}
+            return path, 200, {"accounts": [self._rule_account_status()]}
+        if path == "/v1/rules/preview" and method == "POST":
+            problems = body_errors(path, method, call.body)
+            if problems:
+                self.problems.append(f"{method} {path}: " + "; ".join(problems))
+                return path, 422, {"error": "invalid", "message": "; ".join(problems)}
+            if call.body["account"] != ACCOUNT:
+                return path, 404, _rule_refusal("not_found", "There is no such account.")
+            if self.broker.preview_errors:
+                preview: Json = {
+                    "summary": None,
+                    "warnings": copy.deepcopy(self.broker.preview_warnings),
+                    "errors": copy.deepcopy(self.broker.preview_errors),
+                }
+                return path, 200, preview
+            summary = next(
+                (r["summary"] for r in self.broker.rules if r["template"] == call.body["template"]),
+                None,
+            )
+            if summary is None and call.body["template"] == "daily_loss":
+                summary = daily_loss_summary()
+            return (
+                path,
+                200,
+                {
+                    "summary": copy.deepcopy(summary),
+                    "warnings": copy.deepcopy(self.broker.preview_warnings),
+                    "errors": {},
+                },
+            )
+        self.problems.append(f"the mock doesn't answer {method} {path}")
+        return None, 501, {"error": "mock_unsupported", "message": "Not in the mock."}
+
+    @staticmethod
+    def _rules_account_refusal(call: Call) -> tuple[int, Json] | None:
+        account = call.query.get("account")
+        if account is not None and account != ACCOUNT:
+            return 404, _rule_refusal("not_found", "There is no such account.")
+        return None
+
+    @staticmethod
+    def _rule_lock(rule: Json) -> Json:
+        lock = rule["lock"]
+        return {
+            "source": "rule",
+            "rule": rule["id"],
+            "name": rule["name"],
+            "template": rule["template"],
+            "since_ms": _ms_from_rfc3339(lock["locked_at"]),
+            "auto_lift_at_ms": (
+                None if lock["auto_lift_at"] is None else _ms_from_rfc3339(lock["auto_lift_at"])
+            ),
+            "flatten": any(
+                action["type"] == "flatten"
+                for stage in rule["definition"]["stages"]
+                for action in stage["then"]
+            ),
+            "message": lock["message"],
+        }
+
+    def _rule_locks(self) -> list[Json]:
+        locks: list[Json] = []
+        for rule in self.broker.rules:
+            if rule["lock"] is not None:
+                locks.append(self._rule_lock(rule))
+        for lock in self.broker.account["kill_switch"].get("locks", []):
+            locks.append(
+                {
+                    "source": lock["source"],
+                    "rule": lock.get("rule"),
+                    "name": lock.get("name"),
+                    "template": lock.get("template"),
+                    "since_ms": lock["since_ms"],
+                    "auto_lift_at_ms": lock.get("auto_lift_at_ms"),
+                    "flatten": lock["flatten"],
+                    "message": lock["message"],
+                }
+            )
+        return locks
+
+    def _rule_account_status(self) -> Json:
+        account = self.broker.account
+        answered = self.broker.rules_answered
+        states = {
+            "active": "watching",
+            "dry_run": "dry_run",
+            "paused": "paused",
+            "locked": "locked",
+            "attention": "attention",
+            "pending": "waiting",
+            "suspended": "suspended",
+        }
+        rules: list[Json] = []
+        for rule in self.broker.rules:
+            rules.append(
+                {
+                    "rule": rule["id"],
+                    "state": states.get(rule["status"], rule["status"]),
+                    "waiting_for": None,
+                    "lock": None if rule["lock"] is None else self._rule_lock(rule),
+                    "suspended_until_ms": None,
+                    "next_reset_ms": (
+                        1798131600000 if rule["scope"] == "account" and answered else None
+                    ),
+                    "meters": (
+                        copy.deepcopy(self.broker.rule_meters.get(rule["id"], []))
+                        if answered
+                        else []
+                    ),
+                    "managed_positions": 0,
+                    "attention": None,
+                    "last_run_ms": None,
+                }
+            )
+        if not answered:
+            return {
+                "account": rule_account_summary(),
+                "connected": False,
+                "currency": None,
+                "balance": None,
+                "equity": None,
+                "answered": False,
+                "kill_switch": None,
+                "rules": rules,
+            }
+        locks = self._rule_locks()
+        return {
+            "account": rule_account_summary(),
+            "connected": bool(account["connected"]),
+            "currency": account["currency"],
+            "balance": account["balance"],
+            "equity": account["equity"],
+            "answered": True,
+            "kill_switch": {
+                "engaged": bool(locks) or bool(account["kill_switch"]["engaged"]),
+                "locks": locks,
+            },
+            "rules": rules,
+        }
 
     def _route(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
         parts = path.strip("/").split("/") if path != "/" else []
@@ -545,6 +715,7 @@ class MockBrokersocket:
                     b.account["kill_switch"] = {
                         "deviation": deviation,
                         "engaged": True,
+                        "locks": [_manual_lock(1794056825000)],
                         "since": 1794056825,
                     }
                     body = _refusal("account_not_connected") | {
@@ -553,7 +724,12 @@ class MockBrokersocket:
                     return t + "/kill-switch", 503, body
                 return t + "/kill-switch", 200, self._engage(call)
             case "DELETE", ["kill-switch"]:
-                b.account["kill_switch"] = {"deviation": None, "engaged": False, "since": None}
+                b.account["kill_switch"] = {
+                    "deviation": None,
+                    "engaged": False,
+                    "locks": [],
+                    "since": None,
+                }
                 return t + "/kill-switch", 200, copy.deepcopy(b.account["kill_switch"])
             case "POST", ["orders"]:
                 return t + "/orders", *self._trade(t + "/orders", call, self._place)
@@ -1005,6 +1181,7 @@ class MockBrokersocket:
         self.broker.account["kill_switch"] = {
             "deviation": deviation,
             "engaged": True,
+            "locks": [_manual_lock(1794056825000)],
             "since": 1794056825,
         }
         closed: list[Json] = []
@@ -1292,6 +1469,174 @@ def _auth_refusal(authorization: str | None) -> tuple[int, Json] | None:
     if given != KEY:
         return 401, _refusal("invalid_api_key", "The API key is not valid.")
     return None
+
+
+def _manual_lock(since_ms: int) -> Json:
+    return {
+        "source": "manual",
+        "rule": None,
+        "name": None,
+        "template": None,
+        "since_ms": since_ms,
+        "auto_lift_at_ms": None,
+        "flatten": True,
+        "message": "The kill switch was engaged manually.",
+    }
+
+
+def _rule_refusal(code: str, message: str) -> Json:
+    return {"error": code, "message": message}
+
+
+def _ms_from_rfc3339(value: str) -> int:
+    return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp() * 1000)
+
+
+def rule_account_summary() -> Json:
+    """The mock's account as rules name it."""
+    return {
+        "id": ACCOUNT,
+        "name": "ExampleBroker-Demo \u00b7 5058427372",
+        "server": "ExampleBroker-Demo",
+        "login": 5058427372,
+        "platform": "mt5",
+        "sandbox": False,
+    }
+
+
+def daily_loss_summary() -> Json:
+    """The daily loss account rule in words, from the docs' example."""
+    return {
+        "scope": "Whole account",
+        "trigger": "At a daily loss of 4% from the higher of day-start balance and equity",
+        "actions": (
+            "Close all trades, cancel pending orders and lock the account until the next reset "
+            "at 17:00."
+        ),
+        "sentence": (
+            "At a daily loss of 4% from the higher of day-start balance and equity, "
+            "Close all trades, cancel pending orders and lock the account until the next reset "
+            "at 17:00."
+        ),
+    }
+
+
+def rule_summaries() -> list[Json]:
+    """The mock's account rules, oldest first: an Auto breakeven position rule and a Daily loss
+    limit account rule, from the docs' examples."""
+    return [
+        {
+            "id": "rl_01kc3m9qf2v8s5t6x4b0c1d2e7",
+            "name": "Auto breakeven",
+            "template": "breakeven",
+            "scope": "position",
+            "account": rule_account_summary(),
+            "definition": {
+                "version": 1,
+                "scope": {
+                    "type": "position",
+                    "symbols": ["EURUSD"],
+                    "side": "all",
+                    "magics": [4201],
+                    "comment": None,
+                    "exclude_copier_trades": True,
+                    "exclude_hosted_ea_trades": False,
+                    "positions": "new",
+                },
+                "stages": [
+                    {
+                        "when": {"type": "profit", "unit": "money", "value": 500},
+                        "then": [
+                            {"type": "breakeven", "offset": {"unit": "pips", "value": 1}},
+                            {
+                                "type": "trail",
+                                "distance": {"unit": "pips", "value": 15},
+                                "step_pips": 5,
+                                "cooldown_s": 5,
+                            },
+                        ],
+                    }
+                ],
+                "max_spread_pips": 3,
+            },
+            "summary": {
+                "scope": "EURUSD",
+                "trigger": "At $500 profit",
+                "actions": "Move the stop 1 pip past entry. Then trail by 15 pips in steps of 5.",
+                "sentence": (
+                    "At $500 profit, Move the stop 1 pip past entry. "
+                    "Then trail by 15 pips in steps of 5."
+                ),
+            },
+            "enabled": True,
+            "monitor_only": False,
+            "version": 1,
+            "status": "active",
+            "applied": True,
+            "lock": None,
+            "suspended_until": None,
+            "attention": None,
+            "last_run_at": "2026-12-23T14:31:17.204Z",
+            "created_at": "2026-12-23T09:15:00.000Z",
+            "updated_at": "2026-12-23T09:15:00.000Z",
+        },
+        {
+            "id": "rl_01kc3m9qf3a1b2c3d4e5f6g7h8",
+            "name": "Daily loss limit",
+            "template": "daily_loss",
+            "scope": "account",
+            "account": rule_account_summary(),
+            "definition": {
+                "version": 1,
+                "scope": {"type": "account"},
+                "stages": [
+                    {
+                        "when": {
+                            "type": "daily_loss",
+                            "unit": "percent",
+                            "value": 4,
+                            "basis": "higher",
+                        },
+                        "then": [{"type": "flatten"}, {"type": "lock"}],
+                    }
+                ],
+                "reset": {"zone": "America/New_York", "time": "17:00", "auto_lift": True},
+                "warn_at_percent": 80,
+            },
+            "summary": daily_loss_summary(),
+            "enabled": True,
+            "monitor_only": False,
+            "version": 1,
+            "status": "active",
+            "applied": True,
+            "lock": None,
+            "suspended_until": None,
+            "attention": None,
+            "last_run_at": None,
+            "created_at": "2026-12-23T09:20:00.000Z",
+            "updated_at": "2026-12-23T09:20:00.000Z",
+        },
+    ]
+
+
+def default_rule_meters() -> dict[str, list[Json]]:
+    """The account rule's meters, matching the mock account's balance."""
+    return {
+        "rl_01kc3m9qf3a1b2c3d4e5f6g7h8": [
+            {
+                "kind": "daily_loss",
+                "unit": "money",
+                "used": 0,
+                "limit": 400,
+                "remaining": 400,
+                "value": 0,
+                "level": None,
+                "day_start_balance": 10000,
+                "day_start_equity": 10000,
+                "estimated": False,
+            }
+        ]
+    }
 
 
 def copier_account(

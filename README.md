@@ -2,7 +2,7 @@
 
 [Website](https://brokersocket.com) · [Try the API](https://brokersocket.com/metatrader-rest-api) · [Documentation](https://docs.brokersocket.com/quickstart) · [Free sandbox](https://app.brokersocket.com/register)
 
-Small projects that run as they are, using the [Python](https://github.com/brokersocket/brokersocket-python) and [TypeScript](https://github.com/brokersocket/brokersocket-node) clients for the Brokersocket API: REST access to MetaTrader 5, MetaTrader 4 and cTrader accounts hosted by Brokersocket, their live prices over a WebSocket, the workspace's Trade copiers and webhooks, and TradingView alerts posted to a hook.
+Small projects that run as they are, using the [Python](https://github.com/brokersocket/brokersocket-python) and [TypeScript](https://github.com/brokersocket/brokersocket-node) clients for the Brokersocket API: REST access to MetaTrader 5, MetaTrader 4 and cTrader accounts hosted by Brokersocket, their live prices over a WebSocket, the workspace's Trade copiers, webhooks and Rules, and TradingView alerts posted to a hook.
 
 **Use a demo account.** The examples that trade refuse to run unless the account's trade mode is `demo` and it is a hedging account. They are written to be copied into your own code, so they show the parts that keep a real account safe too.
 
@@ -14,10 +14,12 @@ They run as they are on MT5, MT4 and cTrader accounts: the API has the same call
 | [`python/bot-skeleton`](python/bot-skeleton) | A loop that trades on a signal: keys saved before sending, `requests.wait`, flattening the account or the kill switch on exit (both opt-in) |
 | [`python/history-pandas`](python/history-pandas) | Deals into a pandas DataFrame, over a range of the broker's server time |
 | [`python/control`](python/control) | The workspace's Trade copiers and webhooks, listed with `copiers.list()` and `webhooks.list()`. It only reads |
+| [`python/rules`](python/rules) | An account's Rules listed, their live status and a daily loss rule previewed with `rules.preview()`. It only reads |
 | [`python/price-stream`](python/price-stream) | An account's live prices over a WebSocket with `prices.stream()`, every event printed as it comes. It only reads |
 | [`node/quickstart`](node/quickstart) | The quickstart in TypeScript |
 | [`node/worker`](node/worker) | A Cloudflare Worker that reads an account on a schedule and logs a report |
 | [`node/control`](node/control) | The copier and webhook listing in TypeScript |
+| [`node/rules`](node/rules) | The rules listing, status and preview in TypeScript |
 | [`node/price-stream`](node/price-stream) | The live price stream in TypeScript |
 | [`tradingview`](tradingview) | Alert message templates, and a dry run posted to your own hook (`"test": true`). Hooks trade MT5, MT4 and cTrader accounts |
 
@@ -38,7 +40,7 @@ These are the habits worth copying from them:
 
 ## How they are tested
 
-Every example runs end to end in CI against a local mock of the API ([`tests/mock_brokersocket.py`](tests/mock_brokersocket.py)), with no key and no account, on the SDK versions pinned here. The mock checks the shape of every request and answer against the API's published OpenAPI document (how the API behaves, it models from the docs), and the tests check what each example sent, on MT5, MT4 and cTrader accounts: demo accounts only, the minimum volume, a filling mode the symbol allows (or none on MT5, where the API picks it), the magic number, a saved key, and nothing touched that the example didn't open unless it was asked to flatten the account. The `control` examples are checked to make one read of each list and nothing else, with Masters and Followers on all three platforms, and never to print a webhook's URL or secret hint. The `price-stream` examples run against a real WebSocket in the mock: they are checked to open one stream with the key in its header and only `symbols` in its query, print every kind of event, send nothing on it and make no other call, close it cleanly on Ctrl+C, keep streaming the same symbols after it drops, and stop for good on a refused or rolled key or a removed account, never printing the key. The examples read `BROKERSOCKET_BASE_URL` only so the tests can point them at the mock; leave it unset.
+Every example runs end to end in CI against a local mock of the API ([`tests/mock_brokersocket.py`](tests/mock_brokersocket.py)), with no key and no account, on the SDK versions pinned here. The mock checks the shape of every request and answer against the API's published OpenAPI document (how the API behaves, it models from the docs), and the tests check what each example sent, on MT5, MT4 and cTrader accounts: demo accounts only, the minimum volume, a filling mode the symbol allows (or none on MT5, where the API picks it), the magic number, a saved key, and nothing touched that the example didn't open unless it was asked to flatten the account. The `control` examples are checked to make one read of each list and nothing else, with Masters and Followers on all three platforms, and never to print a webhook's URL or secret hint. The `rules` examples are checked to list, read status and preview with one call each and an account filter, and to change nothing. The `price-stream` examples run against a real WebSocket in the mock: they are checked to open one stream with the key in its header and only `symbols` in its query, print every kind of event, send nothing on it and make no other call, close it cleanly on Ctrl+C, keep streaming the same symbols after it drops, and stop for good on a refused or rolled key or a removed account, never printing the key. The examples read `BROKERSOCKET_BASE_URL` only so the tests can point them at the mock; leave it unset.
 
 A scheduled job runs them again every day on the newest published SDKs and opens an issue if they break.
 
@@ -50,7 +52,7 @@ uv run pytest
 
 ## Links
 
-- Docs: [Quickstart](https://docs.brokersocket.com/quickstart), [API reference](https://docs.brokersocket.com/api/place-an-order), [Errors and retcodes](https://docs.brokersocket.com/errors), [MT4 accounts](https://docs.brokersocket.com/mt4), [cTrader accounts](https://docs.brokersocket.com/ctrader), [Trade copier](https://docs.brokersocket.com/trade-copier), [Webhooks](https://docs.brokersocket.com/webhooks), [TradingView alerts](https://docs.brokersocket.com/tradingview)
+- Docs: [Quickstart](https://docs.brokersocket.com/quickstart), [API reference](https://docs.brokersocket.com/api/place-an-order), [Errors and retcodes](https://docs.brokersocket.com/errors), [MT4 accounts](https://docs.brokersocket.com/mt4), [cTrader accounts](https://docs.brokersocket.com/ctrader), [Trade copier](https://docs.brokersocket.com/trade-copier), [Webhooks](https://docs.brokersocket.com/webhooks), [Rules](https://docs.brokersocket.com/rules), [TradingView alerts](https://docs.brokersocket.com/tradingview)
 - SDKs: [brokersocket on PyPI](https://pypi.org/project/brokersocket/) ([source](https://github.com/brokersocket/brokersocket-python)), [brokersocket on npm](https://www.npmjs.com/package/brokersocket) ([source](https://github.com/brokersocket/brokersocket-node))
 - Questions about your account or billing: [support@brokersocket.com](mailto:support@brokersocket.com). Problems with an example: [issues](https://github.com/brokersocket/brokersocket-examples/issues).
 
