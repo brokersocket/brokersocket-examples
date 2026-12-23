@@ -1,5 +1,4 @@
-// An account's trading rules, their live status and a preview, read with the API key. It changes
-// nothing.
+// An account's Rules, their live status and a preview, read with the API key. It only reads.
 //
 // listRules(), ruleStatus() and previewRule() return the API's answers whole, as the SDK's types,
 // to use in your own code.
@@ -32,7 +31,7 @@ async function listRules(client: Brokersocket, account: string): Promise<RuleLis
   return client.rules.list({ account });
 }
 
-/** How the account's rules stand now, as its host last answered. */
+/** How the account's rules stand now. */
 async function ruleStatus(client: Brokersocket, account: string): Promise<RuleStatusList> {
   return client.rules.status({ account });
 }
@@ -56,9 +55,9 @@ async function previewRule(client: Brokersocket, account: string): Promise<RuleP
       warn_at_percent: 80,
     },
   };
-  // Preview stores nothing. `client.rules.create` with the same fields and `monitor_only: true`
-  // would save it as a dry run, which records what it would do and changes nothing. A live account
-  // rule closes positions and locks the account when its limit is reached.
+  // Preview stores nothing. `client.rules.create()` with the same fields and `monitor_only: true`
+  // would save it as a dry run (Execution log only, no action). A live account rule closes
+  // positions and locks the account at its limit.
   return client.rules.preview(body);
 }
 

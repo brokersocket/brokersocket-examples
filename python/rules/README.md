@@ -1,10 +1,10 @@
 # Rules (Python)
 
-Lists an account's [trading rules](https://docs.brokersocket.com/rules), their live status and a preview of a new rule with `client.rules.list()`, `client.rules.status()` and `client.rules.preview()`. It changes nothing: it never creates, changes, deletes or lifts a rule or a lock.
+Reads an account's [Rules](https://docs.brokersocket.com/rules), their live status and a preview of a new rule with `client.rules.list()`, `client.rules.status()` and `client.rules.preview()`. It only reads: it never creates, changes or deletes a rule, and never lifts a lock.
 
 - `list_rules()` returns the account's rules whole as a `RuleList` (`{"rules": [...]}`), oldest first, with each rule's status, whether it is a dry run (`monitor_only`) and its summary in words.
 - `rule_status()` returns a `RuleStatusList` (`{"accounts": [...]}`) with whether the host answered, the terminal connection, the kill switch and its locks, each rule's state and its meters. When the host did not answer, the figures are shown as not known.
-- `preview_rule()` checks a 4% daily loss rule without saving it. A preview stores nothing; `client.rules.create` with the same fields and `"monitor_only": True` would save it as a dry run, and a live account rule closes positions and locks the account at its limit.
+- `preview_rule()` checks a 4% daily loss rule without saving it. `client.rules.create()` with the same fields and `"monitor_only": True` would save it as a dry run; a live account rule closes positions and locks the account at its limit.
 
 ## Run it
 

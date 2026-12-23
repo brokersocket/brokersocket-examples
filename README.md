@@ -14,7 +14,7 @@ They run as they are on MT5, MT4 and cTrader accounts: the API has the same call
 | [`python/bot-skeleton`](python/bot-skeleton) | A loop that trades on a signal: keys saved before sending, `requests.wait`, flattening the account or the kill switch on exit (both opt-in) |
 | [`python/history-pandas`](python/history-pandas) | Deals into a pandas DataFrame, over a range of the broker's server time |
 | [`python/control`](python/control) | The workspace's Trade copiers and webhooks, listed with `copiers.list()` and `webhooks.list()`. It only reads |
-| [`python/rules`](python/rules) | An account's trading rules listed, their live status, and a daily loss rule previewed with `rules.preview()`. It only reads |
+| [`python/rules`](python/rules) | An account's Rules listed, their live status and a daily loss rule previewed with `rules.preview()`. It only reads |
 | [`python/price-stream`](python/price-stream) | An account's live prices over a WebSocket with `prices.stream()`, every event printed as it comes. It only reads |
 | [`node/quickstart`](node/quickstart) | The quickstart in TypeScript |
 | [`node/worker`](node/worker) | A Cloudflare Worker that reads an account on a schedule and logs a report |

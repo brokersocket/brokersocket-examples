@@ -1,5 +1,4 @@
-"""An account's trading rules, their live status and a preview, read with the API key. It changes
-nothing.
+"""An account's Rules, their live status and a preview, read with the API key. It only reads.
 
 `list_rules()`, `rule_status()` and `preview_rule()` return the API's answers whole, as the SDK's
 types from `brokersocket.types`, to use in your own code.
@@ -28,7 +27,7 @@ def list_rules(client: Brokersocket, account: str) -> RuleList:
 
 
 def rule_status(client: Brokersocket, account: str) -> RuleStatusList:
-    """How the account's rules stand now, as its host last answered."""
+    """How the account's rules stand now."""
     return client.rules.status(account=account)
 
 
@@ -55,9 +54,9 @@ def preview_rule(client: Brokersocket, account: str) -> RulePreview:
             "warn_at_percent": 80,
         },
     }
-    # Preview stores nothing. `client.rules.create` with the same fields and `monitor_only: True`
-    # would save it as a dry run, which records what it would do and changes nothing. A live
-    # account rule closes positions and locks the account when its limit is reached.
+    # Preview stores nothing. `client.rules.create()` with the same fields and
+    # `"monitor_only": True` would save it as a dry run (Execution log only, no action). A live
+    # account rule closes positions and locks the account at its limit.
     return client.rules.preview(body)
 
 
@@ -89,7 +88,7 @@ def print_rule_states(status: RuleAccountStatus) -> None:
         print(f"    {rule['rule']}: {rule['state']}")
         for meter in rule["meters"]:
             unit = meter_unit(meter["unit"], status["currency"])
-            print(f"      {meter['kind']}: {meter['used']:g} of {meter['limit']:g}{unit} used")
+            print(f"      {meter['kind']}: {meter['used']} of {meter['limit']}{unit} used")
 
 
 def print_rule_status(status: RuleStatusList) -> None:
