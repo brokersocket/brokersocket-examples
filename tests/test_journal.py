@@ -115,3 +115,14 @@ def test_money_across_currencies_and_a_trade_without_r_are_not_known(
     )
     assert KEY not in result.output
     assert_no_placeholders(result.output)
+
+
+def test_both_languages_print_the_same_text(
+    mock: MockBrokersocket, run: Callable[..., Run]
+) -> None:
+    python = run(EXAMPLES[0])
+    node = run(EXAMPLES[1])
+
+    assert python.code == node.code == 0
+    assert python.stdout == node.stdout
+    assert python.stderr == node.stderr == ""

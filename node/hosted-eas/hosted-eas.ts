@@ -67,7 +67,7 @@ function diagnosticText(diagnostic: EaDiagnostic): string {
 
 function printCompile(result: EaCompileResult): void {
   console.log(
-    `Compile: ${result.status} (${result.entry_file}): ${result.errors} errors, ${result.warnings} warnings, ${result.compile_ms} ms`,
+    `Compile: ${result.status} (${result.entry_file}): errors ${result.errors}, warnings ${result.warnings}, ${result.compile_ms} ms`,
   );
   for (const diagnostic of result.diagnostics) console.log(`  ${diagnosticText(diagnostic)}`);
 }
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
   });
   const upload = options.upload === true;
   const account = process.env.BROKERSOCKET_ACCOUNT;
-  if (upload && !account) stop("Set BROKERSOCKET_ACCOUNT (see .env.example) to upload.");
+  if (upload && !account) stop("Set BROKERSOCKET_ACCOUNT to an MT5 account id (see .env.example) to upload.");
 
   // BROKERSOCKET_BASE_URL is for tests against a local mock. Leave it unset.
   const client = new Brokersocket({ baseUrl: process.env.BROKERSOCKET_BASE_URL }); // reads BROKERSOCKET_API_KEY

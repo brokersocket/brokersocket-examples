@@ -1,13 +1,13 @@
 # Hosted EAs (Python)
 
-Lists the workspace's [Hosted EAs](https://docs.brokersocket.com/hosted-eas) accounts and their charts, compiles `sample.mq5`, downloads the compiled program and, with `--upload`, sends it to be scanned for malware. It never attaches, replaces, controls or changes anything on an account.
+Lists the workspace's [Hosted EAs](https://docs.brokersocket.com/hosted-eas), compiles `sample.mq5`, downloads the program and, with `--upload`, sends it for scanning. It never attaches an EA, changes a chart or trades.
 
 - `hosted_eas.list()` returns the hosted accounts with their platform, status and chart counts, and the eligible accounts that could host an EA and whether one can be attached now.
 - `hosted_eas.get(account)` returns each hosted account's status, AutoTrading and each EA with its charts: symbol, timeframe, state and whether the chart may trade. Chart inputs and an EA's WebRequest URLs are never printed: inputs can hold licence keys.
 - `hosted_eas.compile([...], platform="mt5")` compiles the source. A failed compile is an answer, not an error: the diagnostics are printed as `file:line:column severity: message` and the example exits 1 before downloading or uploading.
 - `hosted_eas.download_compiled(download_url)` fetches the program and prints its file name, byte size and SHA-256.
-- With `--upload`, the SDK sends the compiled program for scanning and prints the scan status. Uploading attaches nothing: `attach()` with what upload returned is the next step, it restarts the account's terminal, and a new chart only observes unless `allow_trading` is true. `BROKERSOCKET_ACCOUNT` is needed only with `--upload`, and must be an MT5 account's id because the compiled program is for MT5.
-- The compile grant and `compile_url`, the `download_url`, and the upload grants and URL are secrets and are never printed: whoever holds a grant or a link can use it until it expires.
+- With `--upload`, the example sends the compiled program for scanning with `hosted_eas.upload_files(account, [...])` and prints the scan status. Uploading attaches nothing: calling `attach()` later restarts the terminal, and a new chart only observes unless `allow_trading` is true. `BROKERSOCKET_ACCOUNT` is needed only with `--upload` and must be an MT5 account id.
+- Grants and links (compile, download and upload) are secrets and are never printed: anyone holding one can use it until it expires.
 
 ## Run it
 
@@ -33,7 +33,7 @@ Account acc_0195f1e2a3b47c8d9e0f1a2b3c4d5e6f (ExampleBroker-Demo, 5058427372): e
     Grid.ex5 (3f1c2d3e-4a5b-4c6d-8e7f-0a1b2c3d4e5f):
       EURUSD H1: running, may trade: no
 
-Compile: compiled (sample.mq5): 0 errors, 0 warnings, 1400 ms
+Compile: compiled (sample.mq5): errors 0, warnings 0, 1400 ms
 Downloaded sample.ex5: 1041 bytes, SHA-256 f212e54a86a09210b90cfe22057fe15a34744ea9643f026d23a0ed8f7e60f983
 Not uploaded: run with --upload to send the compiled program for scanning.
 ```

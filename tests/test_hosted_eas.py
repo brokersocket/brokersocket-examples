@@ -109,7 +109,7 @@ def test_lists_reads_compiles_and_downloads_without_changing_anything(
     assert "  EAs: 1" in result.stdout
     assert "    Grid.ex5" in result.stdout
     assert "      EURUSD H1: running, may trade: no" in result.stdout
-    assert "Compile: compiled (sample.mq5): 0 errors, 1 warnings, 1400 ms" in result.stdout
+    assert "Compile: compiled (sample.mq5): errors 0, warnings 1, 1400 ms" in result.stdout
     assert "sample.mq5:67:5 warning: possible loss of data due to type conversion" in result.stdout
     assert (
         f"Downloaded {COMPILED_NAME}: {len(COMPILED_PROGRAM)} bytes, SHA-256 {COMPILED_SHA256}"
@@ -189,7 +189,7 @@ def test_compile_failure_prints_diagnostics_and_stops_with_no_download_or_upload
         ("POST", "/v1/ea/compile-url"),
         ("POST", COMPILE_PATH),
     ]
-    assert "Compile: failed (sample.mq5): 1 errors, 1 warnings, 1400 ms" in result.stdout
+    assert "Compile: failed (sample.mq5): errors 1, warnings 1, 1400 ms" in result.stdout
     assert "sample.mq5:42:5 error: undeclared identifier 'LotSize'" in result.stdout
     assert "sample.mq5:67:5 warning: possible loss of data due to type conversion" in result.stdout
     assert "Downloaded" not in result.stdout
@@ -235,7 +235,7 @@ def test_upload_without_an_account_stops_before_any_call(
     assert result.code == 1
     assert_nothing_changed(mock)
     assert mock.calls == []
-    assert "Set BROKERSOCKET_ACCOUNT" in result.output
+    assert "Set BROKERSOCKET_ACCOUNT to an MT5 account id" in result.output
     assert_no_secrets(mock, result)
 
 

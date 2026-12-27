@@ -72,8 +72,8 @@ def print_account(account: EaDetail) -> None:
 
 def print_compile(result: EaCompileResult) -> None:
     print(
-        f"Compile: {result['status']} ({result['entry_file']}): {result['errors']} errors, "
-        f"{result['warnings']} warnings, {result['compile_ms']} ms"
+        f"Compile: {result['status']} ({result['entry_file']}): errors {result['errors']}, "
+        f"warnings {result['warnings']}, {result['compile_ms']} ms"
     )
     for diagnostic in result["diagnostics"]:
         line = "not known" if diagnostic["line"] is None else diagnostic["line"]
@@ -99,7 +99,7 @@ def main() -> None:
     options = parser.parse_args()
     account = os.environ.get("BROKERSOCKET_ACCOUNT")
     if options.upload and not account:
-        stop("Set BROKERSOCKET_ACCOUNT (see .env.example) to upload.")
+        stop("Set BROKERSOCKET_ACCOUNT to an MT5 account id (see .env.example) to upload.")
 
     # BROKERSOCKET_BASE_URL is only for tests against a local mock; leave it unset.
     with Brokersocket(base_url=os.environ.get("BROKERSOCKET_BASE_URL")) as client:

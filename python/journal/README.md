@@ -2,12 +2,12 @@
 
 Reads a workspace's [Trade journal](https://docs.brokersocket.com/journal) with `client.journal.trades()`, `client.journal.stats()`, `client.journal.playbooks()` and `client.journal.tags()`. It only reads: `update_trade()` and `update_day()` write reviews and notes, never anything at the broker, and this example doesn't call them.
 
-- `list_trades()` returns the account's latest trades as a `JournalTradePage`, with each trade's id, symbol, side, volume, net result, R and review state. R is not known when the trade has no risk.
-- `trade_stats()` returns a `JournalStats` with the closed trades, win rate, net, profit factor and average and total R. Money is not known when the trades use more than one currency, and ratios can be not known too.
-- `list_playbooks()` returns a `JournalPlaybookList` with each playbook's checklist and its figures overall, followed every check and broke a check.
+- `list_trades()` returns the account's latest trades as a `JournalTradePage`, with each trade's id, symbol, side, volume, net result, R and review state. R is not known when the trade has no risk set.
+- `trade_stats()` returns a `JournalStats` with closed trades, win rate, net, profit factor, average R and total R. Money is not known across several currencies, and ratios can be not known too.
+- `list_playbooks()` returns a `JournalPlaybookList` with each playbook's checklist and its figures for all trades, trades that followed every check, and trades that broke a check.
 - `list_tags()` returns a `JournalTagList` with each tag's id, name and kind.
 
-Win rates and shares are fractions of 1 in the API and are printed as percentages.
+Win rates are fractions of 1 in the API and are printed as percentages.
 
 ## Run it
 
