@@ -1,0 +1,20 @@
+{
+  "name": "brokersocket-hosted-eas",
+  "private": true,
+  "description": "List hosted EAs, compile and download a sample EA, and optionally upload it for scanning.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env hosted-eas.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "brokersocket": "0.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}
