@@ -1,0 +1,20 @@
+{
+  "name": "brokersocket-journal",
+  "private": true,
+  "description": "A workspace's trade journal: trades, statistics, playbooks and tags, read without changing anything.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env journal.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "brokersocket": "0.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

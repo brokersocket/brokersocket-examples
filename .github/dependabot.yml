@@ -8,6 +8,9 @@ updates:
       - /python/history-pandas
       - /python/control
       - /python/rules
+      - /python/price-stream
+      - /python/journal
+      - /python/hosted-eas
     schedule:
       interval: monthly
     groups:
@@ -20,6 +23,9 @@ updates:
       - /node/worker
       - /node/control
       - /node/rules
+      - /node/price-stream
+      - /node/journal
+      - /node/hosted-eas
     schedule:
       interval: monthly
     groups:

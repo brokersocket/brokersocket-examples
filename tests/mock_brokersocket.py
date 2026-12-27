@@ -6,22 +6,31 @@ or an MT4 or cTrader one with `broker.use_platform(...)`), closes all positions 
 `cancel_pending`), lists the workspace's copiers and webhooks (GET /v1/copiers and GET
 /v1/webhooks), lists an account's rules, their status and a preview (GET /v1/rules, GET
 /v1/rules/status and POST /v1/rules/preview), and opens the account's price stream (a WebSocket at
-/v1/accounts/{account}/prices/stream). It answers the calls the examples make the way the docs at
-docs.brokersocket.com describe, and checks the shape of every request body and every answer against
-the API's OpenAPI document (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields
-and states can't drift from the API's without a test failing. That checks shapes, not behaviour:
-what the mock does with a call is modelled on the docs and the engine.
+/v1/accounts/{account}/prices/stream). It also answers every Journal call (/v1/journal, in
+mock_journal.py) and every Hosted EA call (/v1/ea, in mock_hosted_eas.py), with the compile, upload
+and download services the Hosted EA helpers use, under /mock-services on the same address.
+
+It answers the calls the examples make the way the docs at docs.brokersocket.com describe, and
+checks the shape of every request body and every answer against the API's OpenAPI document
+(tests/openapi.json, written by tests/snapshot_openapi.py), so its fields and states can't drift
+from the API's without a test failing. That checks shapes, not behaviour: what the mock does with a
+call is modelled on the docs and the engine. The services aren't in that document: the mock checks
+that each gets its own grant and never the API key, and that each file is the one declared.
 
 Tests change the account through `broker` before an example runs (its trade mode, a symbol's
 filling modes, what the next trade answers) and read `calls` afterwards: every call the example
 made (refused ones too, such as a 401 without the key), with the journal files as they were when
 each trade call arrived. A price stream sends what the test put in `broker.stream_scripts`, and
-`streams` keeps what each one opened with, received and how it closed.
+`streams` keeps what each one opened with, received and how it closed. Service calls are in `calls`
+too, a compile's `body` being its sources and entry file and an upload's the file's bytes. Anything
+that shouldn't have been sent, or that the mock can't answer, is in `problems`, which fails the
+test.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import copy
 import json
 import math
@@ -33,6 +42,26 @@ from typing import Any
 
 from aiohttp import web
 from jsonschema import Draft202012Validator
+from mock_hosted_eas import (
+    COMPILED_PROGRAM,
+    SERVICES_PATH,
+    EaServices,
+    ea_data_files,
+    ea_logs,
+    eligible_accounts,
+    hosted_accounts,
+    hosted_ea_answer,
+    service_answer,
+    service_body,
+)
+from mock_journal import (
+    journal_answer,
+    journal_days,
+    journal_playbooks,
+    journal_routine,
+    journal_tags,
+    journal_trades,
+)
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
@@ -48,6 +77,8 @@ CONTROL_PATHS = (
     "/v1/rules/status",
     "/v1/rules/preview",
 )
+# The APIs the mock answers whole: every operation the document has under these.
+CONTROL_PREFIXES = ("/v1/journal/", "/v1/ea/")
 PRICE_STREAM_PATH = f"/v1/accounts/{ACCOUNT}/prices/stream"
 # The most symbols a price stream watches.
 STREAM_MAX_SYMBOLS = 50
@@ -128,6 +159,9 @@ def schema_errors(template: str, method: str, status: int, body: Any) -> list[st
     operation = OPENAPI["paths"][template][method.lower()]
     if str(status) not in operation["responses"]:
         return [f"{method} {template} doesn't answer {status}"]
+    if isinstance(body, bytes):  # a file, whose content has no shape to check
+        is_file = "application/octet-stream" in operation["responses"][str(status)]["content"]
+        return [] if is_file else [f"{method} {template} doesn't answer a file"]
     pointer = _pointer(
         "paths",
         template,
@@ -147,6 +181,24 @@ def body_errors(template: str, method: str, body: Any) -> list[str]:
         "paths", template, method.lower(), "requestBody", "content", "application/json", "schema"
     )
     return [error.message for error in _validator(pointer).iter_errors(body)]
+
+
+def query_errors(template: str, method: str, query: dict[str, str]) -> list[str]:
+    """How a query differs from the operation's documented parameters."""
+    documented = OPENAPI["paths"][template][method.lower()].get("parameters", [])
+    parameters = {given["name"]: given for given in documented if given["in"] == "query"}
+    errors = [f"there is no {name} parameter" for name in query if name not in parameters]
+    for name, parameter in parameters.items():
+        if name not in query:
+            errors += [f"{name} is required"] if parameter.get("required") else []
+            continue
+        schema, value = parameter["schema"], query[name]
+        if schema["type"] in ("integer", "boolean"):  # a query's are text: 25, true
+            with contextlib.suppress(json.JSONDecodeError):
+                value = json.loads(value)
+        validator = Draft202012Validator(schema)
+        errors += [f"{name}: {error.message}" for error in validator.iter_errors(value)]
+    return errors
 
 
 def symbol_spec(name: str = "EURUSD", **changes: Any) -> Json:
@@ -337,6 +389,39 @@ class Broker:
     # order they open: messages, then a close code (an int) to close it with. A stream whose
     # script has no close code, or with no script left, stays open sending nothing more.
     stream_scripts: list[list[Json | int]] = field(default_factory=list[list[Json | int]])
+    # The Journal's trades in full, in any order: lists leave out their details and sort them. The
+    # totals, statistics and playbook figures are worked out from them. `mock_journal.journal_trade`
+    # makes another.
+    journal_trades: list[Json] = field(default_factory=lambda: journal_trades(ACCOUNT))
+    # What GET /v1/journal/stats answers instead of the statistics of the trades.
+    journal_stats: Json | None = None
+    journal_playbooks: list[Json] = field(default_factory=lambda: journal_playbooks())
+    journal_tags: list[Json] = field(default_factory=lambda: journal_tags())
+    # The workspace's daily routine, and what is written on each date (`mock_journal.journal_days`).
+    journal_routine: list[Json] = field(default_factory=lambda: journal_routine())
+    journal_days: dict[str, Json] = field(default_factory=lambda: journal_days())
+    # The accounts that host EAs, as GET /v1/ea/accounts/{account} answers them, and those that
+    # could. The first EA attached to an eligible account with can_attach_now makes it a hosted one.
+    hosted_accounts: list[Json] = field(default_factory=lambda: hosted_accounts(ACCOUNT))
+    eligible_accounts: list[Json] = field(default_factory=lambda: eligible_accounts())
+    # The terminal's log lines by kind (experts, journal), oldest first, whatever the account.
+    ea_logs: dict[str, list[Json]] = field(default_factory=lambda: ea_logs())
+    # Each hosted account's data files: their bytes by path.
+    ea_data_files: dict[str, dict[str, bytes]] = field(
+        default_factory=lambda: ea_data_files(ACCOUNT)
+    )
+    # True: the hosted accounts aren't paid for. They read as billing_hold with a payment_due, and
+    # the changes that could start an EA or bring files (upload grants too) answer 402
+    # payment_required.
+    eas_unpaid: bool = False
+    # How many of the next compiles find an error in the source (status "failed", with diagnostics).
+    compile_failures: int = 0
+    # The program every compile that works makes, and fields of its answer to change, such as
+    # {"dll_import": True}.
+    compiled_program: bytes = COMPILED_PROGRAM
+    compiled_changes: Json = field(default_factory=dict[str, Any])
+    # The compile and upload grants and download links given out.
+    ea_services: EaServices = field(default_factory=EaServices)
 
     def use_platform(self, platform: str) -> None:
         """Make the account an MT5, MT4 or cTrader one, its symbols listing that platform's
@@ -429,11 +514,13 @@ class MockBrokersocket:
             return await self._hook(request)
         if request.path.endswith("/prices/stream"):
             return await self._price_stream(request)
+        if request.path.startswith(f"{SERVICES_PATH}/"):
+            return await self._service(request)
         prefix = f"/v1/accounts/{ACCOUNT}"
-        control = request.path in CONTROL_PATHS
+        control = request.path in CONTROL_PATHS or request.path.startswith(CONTROL_PREFIXES)
         if not control and not request.path.startswith("/v1/accounts/"):
             return self._unsupported(request)
-        call = await self._record(request)
+        call = await self._record(request, await _json_body(request))
         # As the gateway: the key first, then the account, which a key that doesn't own it can't
         # tell from one that doesn't exist.
         refusal = _auth_refusal(request.headers.get("Authorization"))
@@ -456,10 +543,25 @@ class MockBrokersocket:
                     self.problems.append(f"{request.method} {request.path} {status}: {problem}")
         return self._json(status, answer)
 
-    async def _record(self, request: web.Request) -> Call:
+    async def _service(self, request: web.Request) -> web.Response:
+        """A call to the compile, upload or download service, which must never get the API key."""
+        call = await self._record(request, await service_body(request))
+        with self.lock:
+            status, answer, problems = service_answer(
+                self.broker,
+                request.method,
+                request.path,
+                request.headers.get("Authorization"),
+                call.body,
+            )
+            if any(KEY in sent for sent in (str(request.rel_url), *request.headers.values())):
+                problems.append("a service was sent the API key")
+            call.status, call.answer = status, answer
+            self.problems += [f"{request.method} {request.path}: {said}" for said in problems]
+        return self._json(status, answer)
+
+    async def _record(self, request: web.Request, body: Any) -> Call:
         """The call as the example made it, kept in `calls` before it is answered."""
-        raw = await request.read()
-        body: Any = json.loads(raw) if raw else None
         call = Call(
             request.method,
             request.path,
@@ -489,10 +591,15 @@ class MockBrokersocket:
 
     @staticmethod
     def _json(status: int, body: Any) -> web.Response:
+        if isinstance(body, bytes):
+            return web.Response(body=body, status=status, content_type="application/octet-stream")
         return web.json_response(body, status=status)
 
     def _control(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
-        """The workspace's copiers, webhooks and the rules calls the example reads."""
+        """The workspace's copiers, webhooks, Journal and Hosted EAs, and the rules calls the
+        example reads."""
+        if path.startswith(CONTROL_PREFIXES):
+            return self._documented(method, path, call)
         if path.startswith("/v1/rules"):
             return self._rules(method, path, call)
         if method != "GET":
@@ -501,6 +608,31 @@ class MockBrokersocket:
         if path == "/v1/copiers":
             return path, 200, {"copiers": copy.deepcopy(self.broker.copiers)}
         return path, 200, {"webhooks": copy.deepcopy(self.broker.webhooks)}
+
+    def _documented(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
+        """A Journal or Hosted EA call, answered by its operation in the OpenAPI document once its
+        query and body match what the document takes."""
+        if (found := _operation(method, path)) is not None:
+            template, names = found
+            operation = OPENAPI["paths"][template][method.lower()]
+            problems = query_errors(template, method, call.query)
+            if call.body is not None or operation.get("requestBody", {}).get("required"):
+                takes_body = "requestBody" in operation
+                problems += body_errors(template, method, call.body) if takes_body else ["no body"]
+            if problems:
+                message = "; ".join(problems)
+                self.problems.append(f"{method} {path}: {message}")
+                return template, 422, {"error": "invalid", "message": message, "errors": {}}
+            known, body = operation["operationId"], copy.deepcopy(call.body)
+            answer = journal_answer(self.broker, known, names, call.query, body)
+            if answer is None:
+                answer = hosted_ea_answer(
+                    self.broker, self.base_url, known, names, call.query, body
+                )
+            if answer is not None:
+                return template, *answer
+        self.problems.append(f"the mock doesn't answer {method} {path}")
+        return None, 501, {"error": "mock_unsupported", "message": "Not in the mock."}
 
     def _rules(self, method: str, path: str, call: Call) -> tuple[str | None, int, Any]:
         """GET /v1/rules, GET /v1/rules/status and POST /v1/rules/preview, and nothing else."""
@@ -1337,7 +1469,7 @@ class MockBrokersocket:
         """The account's price stream, refused before it opens as the docs' Price streaming page
         says, else opened: `connected` first, then the stream's script. The stream isn't in the
         OpenAPI document, so its messages follow that page."""
-        call = await self._record(request)
+        call = await self._record(request, await _json_body(request))
         # No permessage-deflate, like the gateway's WebSocket.
         socket = web.WebSocketResponse(compress=False)
         refusal = _auth_refusal(request.headers.get("Authorization")) or _stream_refusal(
@@ -1388,6 +1520,28 @@ class MockBrokersocket:
         with self.lock:
             self.hook_posts.append(message)
         return web.Response(status=200, text="")
+
+
+async def _json_body(request: web.Request) -> Any:
+    """The body as JSON, or its bytes when it isn't any, which no operation takes."""
+    raw = await request.read()
+    try:
+        return json.loads(raw) if raw else None
+    except ValueError:
+        return raw
+
+
+def _operation(method: str, path: str) -> tuple[str, dict[str, str]] | None:
+    """The document's path template for a whole path with this method, and the ids in the path."""
+    parts = path.split("/")
+    for template, operations in OPENAPI["paths"].items():
+        segments = template.split("/")
+        if method.lower() not in operations or len(segments) != len(parts):
+            continue
+        pairs = list(zip(segments, parts, strict=True))
+        if all(segment == part or segment.startswith("{") for segment, part in pairs):
+            return template, {name[1:-1]: part for name, part in pairs if name.startswith("{")}
+    return None
 
 
 def _template_for(method: str, parts: list[str]) -> str:
