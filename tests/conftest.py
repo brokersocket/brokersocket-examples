@@ -19,6 +19,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 from mock_brokersocket import ACCOUNT, KEY, MockBrokersocket
+from mock_partners import PARTNER_KEY
 
 ROOT = pathlib.Path(__file__).parent.parent
 
@@ -59,10 +60,15 @@ def environment(mock: MockBrokersocket, **extra: str) -> dict[str, str]:
         BROKERSOCKET_API_KEY=KEY,
         BROKERSOCKET_ACCOUNT=ACCOUNT,
         BROKERSOCKET_BASE_URL=mock.base_url,
+        BROKERSOCKET_PARTNER_BASE_URL=mock.partners_url,
+        BROKERSOCKET_PARTNER_KEY=PARTNER_KEY,
         NODE_NO_WARNINGS="1",
     )
     env.update(extra)
     assert env["BROKERSOCKET_BASE_URL"].startswith("http://127.0.0.1:"), (
+        "tests never call the real API"
+    )
+    assert env["BROKERSOCKET_PARTNER_BASE_URL"].startswith("http://127.0.0.1:"), (
         "tests never call the real API"
     )
     return env

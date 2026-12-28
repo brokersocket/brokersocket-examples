@@ -239,6 +239,15 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReadOnly"
+                }
+              }
+            }
+          },
           "404": {
             "content": {
               "application/json": {
@@ -493,6 +502,15 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReadOnly"
+                }
+              }
+            }
+          },
           "404": {
             "content": {
               "application/json": {
@@ -625,6 +643,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReadOnly"
                 }
               }
             }
@@ -857,6 +884,15 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "404": {
             "content": {
               "application/json": {
@@ -994,6 +1030,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReadOnly"
                 }
               }
             }
@@ -1146,6 +1191,15 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReadOnly"
+                }
+              }
+            }
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1290,6 +1344,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TradeReadOnly"
                 }
               }
             }
@@ -2250,6 +2313,15 @@
             }
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -7159,6 +7231,15 @@
               }
             }
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalRefusal"
+                }
+              }
+            }
+          },
           "413": {
             "content": {
               "application/json": {
@@ -10292,6 +10373,12 @@
               "null"
             ]
           },
+          "read_only": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "company": {
             "type": [
               "string",
@@ -12205,6 +12292,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/SymbolBusy"
+          },
+          {
+            "$ref": "#/components/schemas/RequestView"
+          }
+        ]
+      },
+      "TradeReadOnly": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ErrorBody"
           },
           {
             "$ref": "#/components/schemas/RequestView"
@@ -19008,7 +19105,8 @@
             "type": "string",
             "enum": [
               "not_found",
-              "invalid"
+              "invalid",
+              "conflict"
             ]
           },
           "message": {

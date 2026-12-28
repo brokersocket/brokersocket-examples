@@ -8,14 +8,17 @@ or an MT4 or cTrader one with `broker.use_platform(...)`), closes all positions 
 /v1/rules/status and POST /v1/rules/preview), and opens the account's price stream (a WebSocket at
 /v1/accounts/{account}/prices/stream). It also answers every Journal call (/v1/journal, in
 mock_journal.py) and every Hosted EA call (/v1/ea, in mock_hosted_eas.py), with the compile, upload
-and download services the Hosted EA helpers use, under /mock-services on the same address.
+and download services the Hosted EA helpers use, under /mock-services on the same address. It
+answers the Partner API reads the partner examples make (capacity, broker servers, accounts and
+webhooks) under /mock-partners on the same address, with its own partner key (mock_partners.py).
 
 It answers the calls the examples make the way the docs at docs.brokersocket.com describe, and
 checks the shape of every request body and every answer against the API's OpenAPI document
 (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields and states can't drift
 from the API's without a test failing. That checks shapes, not behaviour: what the mock does with a
 call is modelled on the docs and the engine. The services aren't in that document: the mock checks
-that each gets its own grant and never the API key, and that each file is the one declared.
+that each gets its own grant and never the API key, and that each file is the one declared. The
+Partner API isn't in that document either: its answers follow the partner docs and the SDK's types.
 
 Tests change the account through `broker` before an example runs (its trade mode, a symbol's
 filling modes, what the next trade answers) and read `calls` afterwards: every call the example
@@ -41,6 +44,12 @@ from datetime import datetime
 from typing import Any
 
 from aiohttp import web
+from brokersocket.types import (
+    PartnerAccount,
+    PartnerCapacity,
+    PartnerServer,
+    PartnerWebhook,
+)
 from jsonschema import Draft202012Validator
 from mock_hosted_eas import (
     COMPILED_PROGRAM,
@@ -61,6 +70,14 @@ from mock_journal import (
     journal_routine,
     journal_tags,
     journal_trades,
+)
+from mock_partners import (
+    PARTNERS_PATH,
+    partner_accounts,
+    partner_answer,
+    partner_capacity,
+    partner_servers,
+    partner_webhooks,
 )
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
@@ -320,6 +337,7 @@ class Broker:
             "margin_free": 10000,
             "margin_mode": "hedging",
             "platform": "mt5",
+            "read_only": False,
             "server": "ExampleBroker-Demo",
             # Broker server time, which is neither UTC nor this machine's clock: an example that
             # used either would ask for the wrong history range.
@@ -422,6 +440,14 @@ class Broker:
     compiled_changes: Json = field(default_factory=dict[str, Any])
     # The compile and upload grants and download links given out.
     ea_services: EaServices = field(default_factory=EaServices)
+    # The partner organization's capacity, broker servers by platform, accounts and webhooks,
+    # as the Partner API answers them (mock_partners.py).
+    partner_capacity: PartnerCapacity = field(default_factory=lambda: partner_capacity())
+    partner_servers: dict[str, list[PartnerServer]] = field(
+        default_factory=lambda: partner_servers()
+    )
+    partner_accounts: list[PartnerAccount] = field(default_factory=lambda: partner_accounts())
+    partner_webhooks: list[PartnerWebhook] = field(default_factory=lambda: partner_webhooks())
 
     def use_platform(self, platform: str) -> None:
         """Make the account an MT5, MT4 or cTrader one, its symbols listing that platform's
@@ -498,6 +524,10 @@ class MockBrokersocket:
     def hook_url(self) -> str:
         return self.base_url + HOOK_PATH
 
+    @property
+    def partners_url(self) -> str:
+        return self.base_url + PARTNERS_PATH
+
     # What tests read.
 
     def trades(self) -> list[Call]:
@@ -514,6 +544,8 @@ class MockBrokersocket:
             return await self._hook(request)
         if request.path.endswith("/prices/stream"):
             return await self._price_stream(request)
+        if request.path.startswith(f"{PARTNERS_PATH}/"):
+            return await self._partners(request)
         if request.path.startswith(f"{SERVICES_PATH}/"):
             return await self._service(request)
         prefix = f"/v1/accounts/{ACCOUNT}"
@@ -559,6 +591,23 @@ class MockBrokersocket:
             call.status, call.answer = status, answer
             self.problems += [f"{request.method} {request.path}: {said}" for said in problems]
         return self._json(status, answer)
+
+    async def _partners(self, request: web.Request) -> web.Response:
+        """A call to the Partner API, under /mock-partners on the same address, with its own key."""
+        call = await self._record(request, await _json_body(request))
+        with self.lock:
+            answer = partner_answer(
+                self.broker,
+                request.method,
+                request.path.removeprefix(PARTNERS_PATH),
+                call.query,
+                request.headers.get("Authorization"),
+            )
+            if answer is not None:
+                call.status, call.answer = answer
+        if answer is None:
+            return self._unsupported(request)
+        return self._json(*answer)
 
     async def _record(self, request: web.Request, body: Any) -> Call:
         """The call as the example made it, kept in `calls` before it is answered."""
