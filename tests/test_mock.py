@@ -41,6 +41,7 @@ from mock_journal import (
     WON_TRADE,
     journal_trade,
 )
+from mock_partners import PARTNERS_PATH
 
 Json = dict[str, Any]
 METHODS = ("get", "post", "put", "patch", "delete")
@@ -85,6 +86,32 @@ def test_refuses_a_call_without_the_key_as_the_gateway_does(
     assert (answer.status_code, answer.json()["error"]) == (401, error)
     [call] = mock.calls
     assert (call.path, call.status) == (path, 401)  # kept, so a test can tell it was refused
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        f"{PARTNERS_PATH}/v1/capacity",
+        f"{PARTNERS_PATH}/v1/brokers/mt5/servers",
+        f"{PARTNERS_PATH}/v1/brokers/mt4/servers",
+        f"{PARTNERS_PATH}/v1/accounts",
+        f"{PARTNERS_PATH}/v1/webhooks",
+    ],
+)
+@pytest.mark.parametrize(
+    "authorization",
+    [None, f"Bearer {KEY}"],  # missing, and the workspace API key
+)
+def test_the_partner_routes_refuse_a_missing_key_and_the_workspace_key(
+    mock: MockBrokersocket, path: str, authorization: str | None
+) -> None:
+    headers = {"Authorization": authorization} if authorization is not None else {}
+
+    answer = httpx.get(mock.base_url + path, headers=headers)
+
+    assert (answer.status_code, answer.json()["error"]) == (401, "invalid_api_key")
+    [call] = mock.calls
+    assert (call.path, call.status) == (path, 401)
 
 
 def test_the_document_has_every_operation_the_sdks_have() -> None:

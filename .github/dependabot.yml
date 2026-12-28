@@ -11,6 +11,7 @@ updates:
       - /python/price-stream
       - /python/journal
       - /python/hosted-eas
+      - /python/partners
     schedule:
       interval: monthly
     groups:
@@ -26,6 +27,7 @@ updates:
       - /node/price-stream
       - /node/journal
       - /node/hosted-eas
+      - /node/partners
     schedule:
       interval: monthly
     groups:
