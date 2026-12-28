@@ -1,5 +1,5 @@
-"""A partner organization's capacity, broker servers, accounts and webhooks, read with the partner
-key. It only reads.
+"""A partner organization's capacity, broker servers, accounts and webhooks, read with a
+provisioning key. It only reads.
 
 `read_capacity()`, `search_servers()`, `list_accounts()` and `list_webhooks()` return the API's
 answers whole, as the SDK's types from `brokersocket.types`, to use in your own code. What this
@@ -100,8 +100,8 @@ def print_webhooks(webhooks: PartnerWebhookList) -> None:
 
 
 def main() -> None:
-    # Reads the partner key env. BROKERSOCKET_PARTNER_BASE_URL is only for tests against a local
-    # mock.
+    # Reads BROKERSOCKET_PARTNER_KEY. BROKERSOCKET_PARTNER_BASE_URL is for tests against a local
+    # mock. Leave it unset.
     with BrokersocketPartners(base_url=os.environ.get("BROKERSOCKET_PARTNER_BASE_URL")) as client:
         capacity = read_capacity(client)
         mt5_servers = search_servers(client, "mt5")

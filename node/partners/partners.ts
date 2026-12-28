@@ -1,5 +1,5 @@
-// A partner organization's capacity, broker servers, accounts and webhooks, read with the partner
-// key. It only reads.
+// A partner organization's capacity, broker servers, accounts and webhooks, read with a
+// provisioning key. It only reads.
 //
 // readCapacity(), searchServers(), listAccounts() and listWebhooks() return the API's answers
 // whole, as the SDK's types, to use in your own code. What this script prints leaves out each
