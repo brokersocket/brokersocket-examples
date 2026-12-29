@@ -36,24 +36,24 @@ def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
 
 
-def realised_text(request_id: str, realised: Realised | None) -> str:
-    """What a close realised: the totals of its closing deals, once the broker has reported them
+def realized_text(request_id: str, realized: Realised | None) -> str:
+    """What a close realized: the totals of its closing deals, once the broker has reported them
     all. Until then there are no amounts (never 0 in their place): look the request up later."""
-    if realised is None:
-        return "Realised: nothing on record. Its deals are in the account's history."
-    if "profit" in realised:  # status "known": every closing deal is known
+    if realized is None:
+        return "Realized: nothing on record. Its deals are in the account's history."
+    if "profit" in realized:  # status "known": every closing deal is known
         return (
-            f"Realised: profit {realised['profit']}, commission {realised['commission']}, "
-            f"swap {realised['swap']}, fee {realised['fee']} {realised['currency']}"
+            f"Realized: profit {realized['profit']}, commission {realized['commission']}, "
+            f"swap {realized['swap']}, fee {realized['fee']} {realized['currency']}"
         )
-    if realised["status"] == "pending":
+    if realized["status"] == "pending":
         return (
-            f"Realised: pending, the broker hasn't reported all of its deals yet. "
+            f"Realized: pending, the broker hasn't reported all of its deals yet. "
             f"Look up {request_id} later for the totals."
         )
     # "unknown": its deals can't be told apart until the trade server's answer names its order.
     return (
-        f"Realised: {realised['status']}, its deals can't be told apart yet. "
+        f"Realized: {realized['status']}, its deals can't be told apart yet. "
         f"Look up {request_id} later, or read the account's history."
     )
 
@@ -87,7 +87,7 @@ def lock_journal() -> None:
     except FileExistsError:
         stop(
             f"Another run of the quickstart is using {JOURNAL} in this folder. "
-            f"If none is running any more, delete {LOCK}."
+            f"If none is running anymore, delete {LOCK}."
         )
     with os.fdopen(lock, "w") as file:
         file.write(str(os.getpid()))
@@ -296,7 +296,7 @@ def round_trip(acct: Account, started_on: tuple[int, str], platform: str) -> Non
             f"Closed position {position['ticket']}: deal {closed.result['deal']}"
             + filled_with(closed, platform)
         )
-        print(realised_text(closed.id, closed.realised))
+        print(realized_text(closed.id, closed.realised))
 
 
 def filled_with(request: TradeRequest, platform: str) -> str:

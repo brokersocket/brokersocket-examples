@@ -95,7 +95,8 @@ def journal_routine() -> list[Json]:
 
 
 def journal_days() -> dict[str, Json]:
-    """What is written on each date, by date: `done` holds the ids of the routine items ticked."""
+    """What is written on each date, by date: `done` holds the ids of the routine items
+    checked off."""
     return {
         JOURNAL_DAY: {
             "premarket": "CPI at 13:30. No trades five minutes either side.",
@@ -693,15 +694,15 @@ def _day(broker: Broker, day: str, query: dict[str, str], change: Json | None) -
     empty: Json = {"premarket": "", "debrief": "", "saved_at": None, "done": [], "rules": []}
     written = broker.journal_days.get(day, empty)
     if change is not None:
-        ticks: dict[str, bool] = change.get("routine", {})
-        if set(ticks) - {item["id"] for item in broker.journal_routine}:
+        routine: dict[str, bool] = change.get("routine", {})
+        if set(routine) - {item["id"] for item in broker.journal_routine}:
             return _invalid({"routine": "One of the routine checks isn't in this workspace."})
         notes = {name: change[name] or "" for name in ("premarket", "debrief") if name in change}
         for name, text in notes.items():
             if len(text) > MAX_NOTE:
                 return _invalid({name: "A note is at most 10,000 characters."})
-        done = {item: True for item in written["done"]} | ticks
-        written = {**written, **notes, "done": [item for item, ticked in done.items() if ticked]}
+        done = {item: True for item in written["done"]} | routine
+        written = {**written, **notes, "done": [item for item, checked in done.items() if checked]}
         if notes:
             written["saved_at"] = SAVED_AT
         broker.journal_days[day] = written

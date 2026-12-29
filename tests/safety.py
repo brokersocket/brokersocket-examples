@@ -24,7 +24,7 @@ def check_trades(mock: MockBrokersocket, magic: int, *, flattens: bool = False) 
       started), for no more volume than that position had, with a filling mode as for an order,
       and carries the example's magic number.
     - Closing all positions happens only when the test says the example was asked to flatten the
-      account (`flattens`), and then only as that: every pending order cancelled and every
+      account (`flattens`), and then only as that: every pending order canceled and every
       position closed (`cancel_pending`), with no filters.
     """
     started_on = (mock.start_account.get("login"), mock.start_account.get("server"))

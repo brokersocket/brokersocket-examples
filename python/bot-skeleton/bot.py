@@ -7,7 +7,7 @@ Replace `decide()` with your own signal. What's around it is the part worth keep
 - It holds at most one position, of the symbol's smallest volume. Its orders carry its magic
   number, and while it trades it closes only positions that carry it: your other trades on the
   account are left alone unless you ask for an exit flag that closes everything (below). After
-  each close it says what the close realised.
+  each close it says what the close realized.
 - Each trade's idempotency key is saved to a journal before the trade is sent. One run at a time
   holds the journal. On start, it settles what an earlier run left open, and refuses to trade
   while a trade may have executed without an answer.
@@ -62,19 +62,19 @@ def market_filling(allowed: list[str]) -> Literal["fok", "ioc"] | None:
     return next((mode for mode in MARKET_FILLINGS if mode in allowed), None)
 
 
-def realised_text(request_id: str, realised: Realised | None) -> str:
-    """What a close realised: the totals of its closing deals, once the broker has reported them
+def realized_text(request_id: str, realized: Realised | None) -> str:
+    """What a close realized: the totals of its closing deals, once the broker has reported them
     all. Until then there are no amounts (never 0 in their place): look the request up later."""
-    if realised is None:
-        return "realised: nothing on record (its deals are in the account's history)"
-    if "profit" in realised:  # status "known": every closing deal is known
+    if realized is None:
+        return "realized: nothing on record (its deals are in the account's history)"
+    if "profit" in realized:  # status "known": every closing deal is known
         return (
-            f"realised profit {realised['profit']}, commission {realised['commission']}, "
-            f"swap {realised['swap']}, fee {realised['fee']} {realised['currency']}"
+            f"realized profit {realized['profit']}, commission {realized['commission']}, "
+            f"swap {realized['swap']}, fee {realized['fee']} {realized['currency']}"
         )
     # "pending": the broker hasn't reported all of its deals yet. "unknown": they can't be told
     # apart until the trade server's answer names its order.
-    return f"realised: {realised['status']} (look up {request_id} later for the totals)"
+    return f"realized: {realized['status']} (look up {request_id} later for the totals)"
 
 
 def decide(prices: list[float]) -> Want | None:
@@ -143,7 +143,7 @@ def settle_journal(acct: Account) -> None:
             # without a second close or cancellation of anything it sent.
             raise Stop(
                 f"An earlier flatten (key {entry['key']}) may have executed: its answer never "
-                "came back, and it may have closed or cancelled anything on the account. Check "
+                "came back, and it may have closed or canceled anything on the account. Check "
                 f"every position, pending order and deal in the account's history, not only magic "
                 f"{MAGIC}. To finish it, send close_all again with the same key and the same body "
                 f"(cancel_pending true, deviation {DEVIATION}): that sends only what never reached "
@@ -295,7 +295,7 @@ class Bot:
         )
         if not filled(closed) or closed.state == "partial":
             raise Stop(f"The close didn't end as a full fill: {closed.state} {closed.message}")
-        print(f"close position {position['ticket']}: {realised_text(closed.id, closed.realised)}")
+        print(f"close position {position['ticket']}: {realized_text(closed.id, closed.realised)}")
 
 
 def engage_kill_switch(bot: Bot | None, acct: Account) -> None:
@@ -317,8 +317,8 @@ def engage_kill_switch(bot: Bot | None, acct: Account) -> None:
     print(f"Kill switch engaged. Flat: {outcome['flat']}. Lift it in the dashboard or the API.")
     for swept in outcome["closed"]:
         request = swept["request"]
-        realised = realised_text(request["request"], request.get("realised"))
-        print(f"  position {swept['position']}: close {request['state']}, {realised}")
+        realized = realized_text(request["request"], request.get("realised"))
+        print(f"  position {swept['position']}: close {request['state']}, {realized}")
     for request_id in outcome["unanswered"]:
         print(f"  {request_id} has no outcome yet: if it fills, the kill switch closes it")
 
@@ -332,7 +332,7 @@ def flatten_account(bot: Bot | None, acct: Account) -> bool:
         return False
     if not ready_to_flatten(bot, "Not flattening the account"):
         return False
-    print("Flattening the account: every pending order is cancelled and every position closed.")
+    print("Flattening the account: every pending order is canceled and every position closed.")
     key = brokersocket.new_key()
     note({"key": key, "intent": FLATTEN})  # saved before anything is sent
     outcome = close_everything(acct, key)
@@ -381,7 +381,7 @@ def close_everything(acct: Account, key: str) -> CloseAllOutcome | None:
         )
     except OutcomeUnknown:
         print(
-            f"No answer to the close-all: it may have closed or cancelled some. Its key {key} "
+            f"No answer to the close-all: it may have closed or canceled some. Its key {key} "
             "stays open, and the next run says how to check the account and finish it."
         )
         return None
@@ -394,8 +394,8 @@ def close_everything(acct: Account, key: str) -> CloseAllOutcome | None:
         print(f"  order {swept['order']}: cancel {swept['request']['state']}")
     for swept in outcome["closed"]:
         request = swept["request"]
-        realised = realised_text(request["request"], request.get("realised"))
-        print(f"  position {swept['position']}: close {request['state']}, {realised}")
+        realized = realized_text(request["request"], request.get("realised"))
+        print(f"  position {swept['position']}: close {request['state']}, {realized}")
     # Not sent: nothing reached the broker for these.
     for refused in outcome.get("cancel_failed", []):
         print(f"  order {refused['order']}: nothing sent ({refused['error']})")

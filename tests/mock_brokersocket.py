@@ -15,13 +15,13 @@ webhooks) under /mock-partners on the same address, with its own partner key (mo
 It answers the calls the examples make the way the docs at docs.brokersocket.com describe, and
 checks the shape of every request body and every answer against the API's OpenAPI document
 (tests/openapi.json, written by tests/snapshot_openapi.py), so its fields and states can't drift
-from the API's without a test failing. That checks shapes, not behaviour: what the mock does with a
-call is modelled on the docs and the engine. The services aren't in that document: the mock checks
+from the API's without a test failing. That checks shapes, not behavior: what the mock does with a
+call is modeled on the docs and the engine. The services aren't in that document: the mock checks
 that each gets its own grant and never the API key, and that each file is the one declared. The
 Partner API isn't in that document either: its answers follow the partner docs and the SDK's types.
 
 Tests change the account through `broker` before an example runs (its trade mode, a symbol's
-filling modes, what the next trade answers) and read `calls` afterwards: every call the example
+filling modes, what the next trade answers) and read `calls` afterward: every call the example
 made (refused ones too, such as a 401 without the key), with the journal files as they were when
 each trade call arrived. A price stream sends what the test put in `broker.stream_scripts`, and
 `streams` keeps what each one opened with, received and how it closed. Service calls are in `calls`
@@ -369,7 +369,7 @@ class Broker:
     plan: list[str] = field(default_factory=list[str])
     # Lookups of a pending request left before it settles.
     settles_after: dict[str, int] = field(default_factory=dict[str, int])
-    # What the next closes realised: "known" (every closing deal is known, so the totals are
+    # What the next closes realized: "known" (every closing deal is known, so the totals are
     # given), "pending" (the broker hasn't reported them all yet) or "unknown".
     realised: str = "known"
     # Closing all positions: what each Idempotency-Key's first call read and sent.
@@ -1327,7 +1327,7 @@ class MockBrokersocket:
         return request, effects
 
     def _realised(self, deal: Json) -> Json:
-        """What a close realised, as `broker.realised` says it is known: from its closing deal."""
+        """What a close realized, as `broker.realised` says it is known: from its closing deal."""
         if self.broker.realised != "known":
             return {"status": self.broker.realised, "deals": []}
         return {

@@ -3,7 +3,7 @@
 The Partner API is its own host with its own key (bsp_...), and its /v1/webhooks and /v1/accounts
 would clash with the workspace API's paths. So the mock serves it under PARTNERS_PATH on the same
 address, as it does the Hosted EA services. It answers only the reads the partner examples make: a
-cursor, a filter, a single read or any change is not modelled, so the caller reports it as
+cursor, a filter, a single read or any change is not modeled, so the caller reports it as
 unsupported.
 
 The Partner API isn't in the OpenAPI document (tests/openapi.json describes the workspace API), so
@@ -47,7 +47,7 @@ def partner_capacity() -> PartnerCapacity:
 
 
 def partner_servers() -> dict[str, list[PartnerServer]]:
-    """The mt5 and mt4 catalogues: the docs' ICMarketsSC servers plus one per catalogue that
+    """The mt5 and mt4 catalogs: the docs' ICMarketsSC servers plus one per catalog that
     doesn't match the search, so the filter is exercised."""
     return {
         "mt5": [

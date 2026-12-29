@@ -17,7 +17,7 @@ Paste one into the **Message** box of a TradingView alert. TradingView fills in 
 | [`strategy-every-tick.json`](templates/strategy-every-tick.json) | The same, for a strategy that can fill more than once in a bar (see below) |
 | [`close-all.json`](templates/close-all.json) | Cancels the pending orders and closes the positions of every lane tagged `ema` |
 
-Each has a `tag` (its lane: a hook only acts on positions its own lane opened) and an `event_id` built from the template's `src`, the symbol, the interval and the bar's time, so an alert TradingView sends twice is recognised and never trades twice. Change `src` when you copy a template for a new alert. The dashboard's message builder writes these for you, too.
+Each has a `tag` (its lane: a hook only acts on positions its own lane opened) and an `event_id` built from the template's `src`, the symbol, the interval and the bar's time, so an alert TradingView sends twice is recognized and never trades twice. Change `src` when you copy a template for a new alert. The dashboard's message builder writes these for you, too.
 
 ### How often an alert may fire
 
