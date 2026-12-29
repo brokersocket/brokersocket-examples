@@ -40,7 +40,7 @@ These are the habits worth copying from them:
 - **A key is saved before the trade is sent.** Each trade gets a new key from `new_key()` (Python) or `newKey()` (TypeScript), written to a journal file first. If an answer is lost, the next run finds the open entry and won't trade on top of it.
 - **A pending trade is followed with `requests.wait`**, which only looks the request up and never sends it again.
 - **A magic number marks the example's own trades.** While trading it closes only positions that carry it (the bot's opt-in exit flags, below, are the exception), and reads the positions again after a close, as a close can fill only in part. What is left keeps its `identifier` (on MT4 it gets a new `ticket`).
-- **What a close realised is read from its answer, not assumed.** A close's `realised` totals the profit, commission, swap and fee of its closing deals once its `status` is `known`. While it is `pending` (the broker hasn't reported every deal yet) or `unknown` (the deals can't be told apart yet) it has no amounts, never 0 in their place: look the request up later.
+- **What a close realized is read from its answer, not assumed.** A close's `realised` totals the profit, commission, swap and fee of its closing deals once its `status` is `known`. While it is `pending` (the broker hasn't reported every deal yet) or `unknown` (the deals can't be told apart yet) it has no amounts, never 0 in their place: look the request up later.
 - **Nothing beyond the example's own trades is touched unless you ask.** Flattening the account on exit (`close_all` with `cancel_pending`) and the kill switch close everything on the account, so the bot does either only with a flag.
 - **History ranges are the broker's server time**, built from the account's `server_time`, never from your clock or UTC (on a cTrader account the server time is UTC).
 
@@ -62,7 +62,7 @@ uv run pytest
 - SDKs: [brokersocket on PyPI](https://pypi.org/project/brokersocket/) ([source](https://github.com/brokersocket/brokersocket-python)), [brokersocket on npm](https://www.npmjs.com/package/brokersocket) ([source](https://github.com/brokersocket/brokersocket-node))
 - Questions about your account or billing: [support@brokersocket.com](mailto:support@brokersocket.com). Problems with an example: [issues](https://github.com/brokersocket/brokersocket-examples/issues).
 
-## Licence
+## License
 
 MIT. See [LICENSE](LICENSE).
 

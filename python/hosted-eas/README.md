@@ -3,7 +3,7 @@
 Lists the workspace's [Hosted EAs](https://docs.brokersocket.com/hosted-eas), compiles `sample.mq5`, downloads the program and, with `--upload`, sends it for scanning. It never attaches an EA, changes a chart or trades.
 
 - `hosted_eas.list()` returns the hosted accounts with their platform, status and chart counts, and the eligible accounts that could host an EA and whether one can be attached now.
-- `hosted_eas.get(account)` returns each hosted account's status, AutoTrading and each EA with its charts: symbol, timeframe, state and whether the chart may trade. Chart inputs and an EA's WebRequest URLs are never printed: inputs can hold licence keys.
+- `hosted_eas.get(account)` returns each hosted account's status, AutoTrading and each EA with its charts: symbol, timeframe, state and whether the chart may trade. Chart inputs and an EA's WebRequest URLs are never printed: inputs can hold license keys.
 - `hosted_eas.compile([...], platform="mt5")` compiles the source. A failed compile is an answer, not an error: the diagnostics are printed as `file:line:column severity: message` and the example exits 1 before downloading or uploading.
 - `hosted_eas.download_compiled(download_url)` fetches the program and prints its file name, byte size and SHA-256.
 - With `--upload`, the example sends the compiled program for scanning with `hosted_eas.upload_files(account, [...])` and prints the scan status. Uploading attaches nothing: calling `attach()` later restarts the terminal, and a new chart only observes unless `allow_trading` is true. `BROKERSOCKET_ACCOUNT` is needed only with `--upload` and must be an MT5 account id.

@@ -606,7 +606,7 @@ def _compile(broker: Broker, authorization: str | None, form: Any) -> tuple[int,
     `broker.compile_failures` are left. Which source is the program follows the service's rules."""
     grant = _granted(broker.ea_services.compile_grants, authorization)
     if grant is None:
-        message = "This compile isn't authorised. Ask for a new compile URL and try again."
+        message = "This compile isn't authorized. Ask for a new compile URL and try again."
         return 401, _refusal("invalid_grant", message), ["a compile without its own grant"]
     if not isinstance(form, dict) or not form["sources"]:
         message = "Send the source as multipart/form-data, with at least one source part."
@@ -715,7 +715,7 @@ def _put_file(broker: Broker, authorization: str | None, body: Any) -> tuple[int
     grants = broker.ea_services.upload_grants
     declared = _granted(grants, authorization)
     if declared is None:
-        message = "This upload isn't authorised. Start it again."
+        message = "This upload isn't authorized. Start it again."
         return 401, _refusal("invalid_grant", message), ["an upload without its own grant"]
     content = body if isinstance(body, bytes) else b""
     sent = {"size": len(content), "sha256": hashlib.sha256(content).hexdigest()}

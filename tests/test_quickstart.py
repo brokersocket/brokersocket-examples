@@ -1,4 +1,4 @@
-"""python/quickstart and node/quickstart: the same behaviour, checked on both."""
+"""python/quickstart and node/quickstart: the same behavior, checked on both."""
 
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def test_buys_the_minimum_and_closes_only_its_own_position(
     assert result.stdout.count("(filling ioc)") == 2
     assert close.path.endswith(f"/positions/{place.answer['result']['order']}/close")
     assert mock.broker.positions == [someone_elses]
-    assert "Realised: profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
+    assert "Realized: profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
 
 
 @pytest.mark.parametrize("trade_mode", ["real", "contest", None])
@@ -94,8 +94,8 @@ def test_on_mt5_a_symbol_with_no_filling_mode_to_pick_is_refused_and_nothing_sen
 @pytest.mark.parametrize(
     ("realised", "says"),
     [
-        ("pending", "Realised: pending, the broker hasn't reported all of its deals yet"),
-        ("unknown", "Realised: unknown, its deals can't be told apart yet"),
+        ("pending", "Realized: pending, the broker hasn't reported all of its deals yet"),
+        ("unknown", "Realized: unknown, its deals can't be told apart yet"),
     ],
 )
 def test_says_when_what_a_close_realised_isnt_known_yet(
@@ -109,7 +109,7 @@ def test_says_when_what_a_close_realised_isnt_known_yet(
     check_trades(mock, MAGIC)
     _, close = mock.trades()
     assert f"{says}. Look up {close.answer['request']} later" in result.stdout
-    assert "Realised: profit" not in result.stdout  # no amounts, and never 0 in their place
+    assert "Realized: profit" not in result.stdout  # no amounts, and never 0 in their place
 
 
 def test_a_close_that_waited_shows_what_it_realised_once_settled(
@@ -123,7 +123,7 @@ def test_a_close_that_waited_shows_what_it_realised_once_settled(
     check_trades(mock, MAGIC)
     _, close = mock.trades()
     assert close.answer["realised"] == {"status": "pending", "deals": []}
-    assert "Realised: profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
+    assert "Realized: profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
 
 
 @pytest.mark.parametrize(

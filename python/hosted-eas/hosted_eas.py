@@ -61,7 +61,7 @@ def print_account(account: EaDetail) -> None:
     print(f"  EAs: {len(account['files'])}")
     for file in account["files"]:
         print(f"    {file['name']} ({file['id']}):")
-        # Chart inputs can hold licence keys and an EA's WebRequest URLs are private: print
+        # Chart inputs can hold license keys and an EA's WebRequest URLs are private: print
         # neither.
         for chart in file["charts"]:
             report = chart["report"]

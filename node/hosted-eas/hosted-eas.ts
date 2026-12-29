@@ -50,7 +50,7 @@ function printAccount(account: EaDetail): void {
   console.log(`  EAs: ${account.files.length}`);
   for (const file of account.files) {
     console.log(`    ${file.name} (${file.id}):`);
-    // Chart inputs can hold licence keys and an EA's WebRequest URLs are private: print neither.
+    // Chart inputs can hold license keys and an EA's WebRequest URLs are private: print neither.
     for (const chart of file.charts) {
       const state = chart.report === null ? "not known" : chart.report.state;
       const mayTrade = chart.allow_trading ? "yes" : "no";

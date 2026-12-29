@@ -24,7 +24,7 @@ async function readCapacity(client: BrokersocketPartners): Promise<PartnerCapaci
   return client.capacity();
 }
 
-/** The catalogued servers of one platform whose name or company holds SERVER_SEARCH. */
+/** The cataloged servers of one platform whose name or company holds SERVER_SEARCH. */
 async function searchServers(client: BrokersocketPartners, platform: PartnerPlatform): Promise<PartnerServerList> {
   return client.brokers.servers(platform, { q: SERVER_SEARCH, limit: 5 });
 }

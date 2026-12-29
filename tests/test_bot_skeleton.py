@@ -56,7 +56,7 @@ def test_buys_on_the_signal_and_closes_only_its_own_position(
     assert mock.broker.positions == [someone_elses]
     assert mock.calls_to("POST", "/kill-switch") == mock.calls_to("POST", CLOSE_ALL) == []
     assert "Left as they are: 0 of the bot's positions" in result.stdout
-    assert "realised profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
+    assert "realized profit 0.12, commission -0.07, swap 0, fee 0 USD" in result.stdout
 
 
 @pytest.mark.parametrize(
@@ -108,7 +108,7 @@ def test_the_kill_switch_on_exit_is_only_engaged_when_asked(
     assert "Kill switch engaged" in result.stdout
     assert mock.broker.positions == []
     [swept] = engage.answer["closed"]
-    assert f"position {swept['position']}: close completed, realised profit 0.12" in result.stdout
+    assert f"position {swept['position']}: close completed, realized profit 0.12" in result.stdout
 
 
 def test_waits_for_a_trade_an_earlier_run_left_pending(
@@ -400,7 +400,7 @@ def test_flatten_on_exit_cancels_every_order_and_closes_every_position(
     assert mock.calls.index(flatten) > mock.calls.index(mock.trades()[0])
     assert mock.broker.positions == mock.broker.orders == []
     assert "order 7101: cancel completed" in result.stdout
-    assert "position 7001: close completed, realised profit 0.12" in result.stdout
+    assert "position 7001: close completed, realized profit 0.12" in result.stdout
     assert "Flat: True. Positions left: 0, pending orders left: 0." in result.stdout
     assert mock.calls_to("POST", "/kill-switch") == []
 

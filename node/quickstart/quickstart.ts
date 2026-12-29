@@ -140,19 +140,19 @@ async function settleJournal(acct: Account): Promise<void> {
 }
 
 /**
- * What a close realised: the totals of its closing deals, once the broker has reported them all. Until
+ * What a close realized: the totals of its closing deals, once the broker has reported them all. Until
  * then there are no amounts (never 0 in their place): look the request up later.
  */
-function realisedText(requestId: string, realised: RealisedOutcome | undefined): string {
-  if (realised === undefined) return "Realised: nothing on record. Its deals are in the account's history.";
-  switch (realised.kind) {
+function realizedText(requestId: string, realized: RealisedOutcome | undefined): string {
+  if (realized === undefined) return "Realized: nothing on record. Its deals are in the account's history.";
+  switch (realized.kind) {
     case "known":
-      return `Realised: profit ${realised.profit}, commission ${realised.commission}, swap ${realised.swap}, fee ${realised.fee} ${realised.currency}`;
+      return `Realized: profit ${realized.profit}, commission ${realized.commission}, swap ${realized.swap}, fee ${realized.fee} ${realized.currency}`;
     case "pending":
-      return `Realised: pending, the broker hasn't reported all of its deals yet. Look up ${requestId} later for the totals.`;
+      return `Realized: pending, the broker hasn't reported all of its deals yet. Look up ${requestId} later for the totals.`;
     default:
       // "unknown": its deals can't be told apart until the trade server's answer names its order.
-      return `Realised: ${realised.status}, its deals can't be told apart yet. Look up ${requestId} later, or read the account's history.`;
+      return `Realized: ${realized.status}, its deals can't be told apart yet. Look up ${requestId} later, or read the account's history.`;
   }
 }
 
@@ -293,7 +293,7 @@ switch (order.kind) {
       const left = (await acct.positions.list()).find((p) => p.identifier === position.identifier);
       if (left) stop(`Position ${position.ticket} is only partly closed: ${left.volume} left.`);
       console.log(`Closed position ${position.ticket}: deal ${deal}${filledWith(closed)}`);
-      console.log(realisedText(closed.id, closed.realised));
+      console.log(realizedText(closed.id, closed.realised));
     }
     break;
   }

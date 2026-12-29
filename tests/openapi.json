@@ -492,7 +492,15 @@
               }
             }
           },
-          "400": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -637,7 +645,15 @@
               }
             }
           },
-          "400": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -1024,7 +1040,15 @@
               }
             }
           },
-          "400": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -1181,7 +1205,15 @@
               }
             }
           },
-          "400": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -1338,7 +1370,15 @@
               }
             }
           },
-          "400": {},
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
           "401": {
             "content": {
               "application/json": {
@@ -14829,7 +14869,8 @@
               "push",
               "poll",
               null
-            ]
+            ],
+            "deprecated": true
           }
         },
         "additionalProperties": false

@@ -31,7 +31,7 @@ def read_capacity(client: BrokersocketPartners) -> PartnerCapacity:
 
 
 def search_servers(client: BrokersocketPartners, platform: PartnerPlatform) -> PartnerServerList:
-    """The catalogued servers of one platform whose name or company holds SERVER_SEARCH."""
+    """The cataloged servers of one platform whose name or company holds SERVER_SEARCH."""
     return client.brokers.servers(platform, q=SERVER_SEARCH, limit=5)
 
 
