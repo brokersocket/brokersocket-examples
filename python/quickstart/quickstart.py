@@ -87,7 +87,7 @@ def lock_journal() -> None:
     except FileExistsError:
         stop(
             f"Another run of the quickstart is using {JOURNAL} in this folder. "
-            f"If none is running any more, delete {LOCK}."
+            f"If none is running anymore, delete {LOCK}."
         )
     with os.fdopen(lock, "w") as file:
         file.write(str(os.getpid()))

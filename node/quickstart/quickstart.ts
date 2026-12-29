@@ -114,7 +114,7 @@ function lockJournal(): void {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     stop(
-      `Another run of the quickstart is using ${JOURNAL} in this folder. If none is running any more, delete ${LOCK}.`,
+      `Another run of the quickstart is using ${JOURNAL} in this folder. If none is running anymore, delete ${LOCK}.`,
     );
   }
   process.once("exit", () => rmSync(LOCK, { force: true }));
