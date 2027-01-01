@@ -3,7 +3,7 @@ name = "brokersocket-partners"
 version = "0"
 description = "A partner organization's capacity, broker servers, accounts and webhooks, read without changing anything."
 requires-python = ">=3.10"
-dependencies = ["brokersocket==0.9.0"]
+dependencies = ["brokersocket==0.9.1"]
 
 [tool.uv]
 package = false

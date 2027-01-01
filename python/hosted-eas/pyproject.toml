@@ -3,7 +3,7 @@ name = "brokersocket-hosted-eas"
 version = "0"
 description = "List hosted EAs, compile and download a sample EA, and optionally upload it for scanning."
 requires-python = ">=3.10"
-dependencies = ["brokersocket==0.9.0"]
+dependencies = ["brokersocket==0.9.1"]
 
 [tool.uv]
 package = false
